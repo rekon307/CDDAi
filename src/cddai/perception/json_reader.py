@@ -85,7 +85,7 @@ class JSONReader:
 
         logger.debug("Cache miss for item '%s'; loading from disk", item_id)
 
-        items_root = self.cdda_data_path / "data" / "json" / "items"
+        items_root = self.cdda_data_path / "json" / "items"
         if not items_root.exists():
             logger.debug("Items directory not found: %s", items_root)
             self.cache[cache_key] = None
@@ -122,7 +122,7 @@ class JSONReader:
 
         logger.debug("Cache miss for recipe '%s'; loading from disk", recipe_id)
 
-        recipes_root = self.cdda_data_path / "data" / "json" / "recipes"
+        recipes_root = self.cdda_data_path / "json" / "recipes"
         if not recipes_root.exists():
             logger.debug("Recipes directory not found: %s", recipes_root)
             self.cache[cache_key] = None

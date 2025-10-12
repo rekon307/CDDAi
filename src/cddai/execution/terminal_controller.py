@@ -47,8 +47,11 @@ class TerminalController:
         """Launch the CDDA process with the configured executable."""
         logger.info("Spawning CDDA process: %s", self.cdda_path)
         try:
+            # Story 0.1: Use /bin/sh wrapper to handle paths with spaces in pexpect
+            # pexpect has issues with spaces in executable paths, so we use shell wrapper
             process = pexpect.spawn(
-                str(self.cdda_path),
+                "/bin/sh",
+                ["-c", str(self.cdda_path)],
                 encoding="utf-8",
                 timeout=DEFAULT_TIMEOUT_SECONDS,
             )

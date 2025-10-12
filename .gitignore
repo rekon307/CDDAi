@@ -29,3 +29,6 @@ htmlcov/
 
 # CDDA distribution (Story 0.1) - downloaded by setup script
 cdda/
+
+# Session logs
+logs/

@@ -43,6 +43,9 @@ python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = "-v --tb=short"
+markers = [
+    "integration: marks tests requiring real CDDA executable (Story 0.1 - AC#5)",
+]
 
 [tool.mypy]
 python_version = "3.10"

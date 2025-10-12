@@ -1,21 +1,52 @@
 # CDDAi
 
-CDDAi provides automated control and monitoring for Cataclysm: Dark Days Ahead (CDDA). Story 1.1 establishes the foundational project layout and prepares the execution layer for a forthcoming `TerminalController`.
+CDDAi provides automated control and monitoring for Cataclysm: Dark Days Ahead (CDDA). The system combines hybrid data capture (ASCII terminal screen + JSON game state parsing) with AI decision-making for autonomous gameplay.
+
+## Quick Start
+
+1. **Clone and setup Python environment:**
+   ```bash
+   git clone <repository-url>
+   cd CDDAi
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
+
+2. **Setup CDDA (one command):**
+   ```bash
+   python scripts/setup_cdda.py
+   ```
+
+   This script will:
+   - Detect your platform (macOS/Linux)
+   - Find existing CDDA installation or provide download instructions
+   - Copy CDDA to project-local `cdda/` directory
+   - Validate the installation
+
+3. **Verify setup:**
+   ```bash
+   python scripts/validate_cdda.py
+   pytest
+   ```
 
 ## Project Structure
 
 ```
-src/
-  cddai/
-    execution/
-tests/
-  unit/
-docs/
+CDDAi/
+├── cdda/                    # CDDA distribution (created by setup script)
+├── src/cddai/              # Main package
+│   ├── config.py           # Configuration (CDDA paths, defaults)
+│   ├── execution/          # Terminal control, session management
+│   ├── perception/         # Screen capture, JSON parsing
+│   └── models/             # Data models
+├── scripts/                # Setup and validation scripts
+├── tests/                  # Test suite
+└── docs/                   # Documentation and stories
 ```
 
-Directories under `src/` and `tests/` include `__init__.py` files so the packages can be imported in future stories.
-
-## Environment Setup
+## Environment Setup (Manual)
 
 1. Ensure Python 3.11 or newer is installed (`python3 --version`).
 2. Create a virtual environment in the repository root:
@@ -54,30 +85,37 @@ python tools/run_coverage.py
 
 The script executes `pytest`, reports per-file coverage for `src/cddai/`, and enforces an 80% minimum threshold. Adjust `--pytest-args` to forward additional options to `pytest` if needed.
 
-## Configuring the CDDA Executable Path
+## CDDA Configuration
 
-The `TerminalController` expects an absolute path to the CDDA executable. On macOS installations this typically lives under the application bundle, for example:
+### Default Setup (Recommended)
 
-```bash
-/Applications/Cataclysm.app/Contents/MacOS/cataclysm-tiles
-```
-
-You can store the path in an environment variable for convenience:
-
-```bash
-export CDDA_EXECUTABLE="/Applications/Cataclysm.app/Contents/MacOS/cataclysm-tiles"
-```
-
-Provide this value when instantiating `TerminalController`:
+After running `python scripts/setup_cdda.py`, all components will automatically use the project-local CDDA installation:
 
 ```python
-import os
-from pathlib import Path
 from cddai.execution.terminal_controller import TerminalController
-from cddai.perception import ScreenCapture
+from cddai.execution.session_manager import SessionManager
+from cddai.perception import JSONReader
 
-controller = TerminalController(Path(os.environ["CDDA_EXECUTABLE"]))
-capture = ScreenCapture(controller)
+# No path needed - uses config default
+controller = TerminalController()
+session = SessionManager()
+reader = JSONReader()
+```
+
+### Custom CDDA Location (Advanced)
+
+Override the default CDDA location using environment variable:
+
+```bash
+export CDDA_PATH="/custom/path/to/Cataclysm.app"
+```
+
+Or pass explicit path to components:
+
+```python
+from pathlib import Path
+
+controller = TerminalController(Path("/custom/path/to/cataclysm"))
 ```
 
 The controller validates that the file exists and is executable before attempting to spawn the process.
@@ -133,3 +171,25 @@ Core behaviors:
 
 - `.gitignore` excludes virtual environment directories, Python cache files, IDE metadata, and common build artifacts.
 - Documentation for story context lives under `docs/`. Story execution updates the relevant markdown files in that directory.
+
+## License and Attribution
+
+### CDDAi Project
+
+This project is licensed under the MIT License (see LICENSE file).
+
+### Cataclysm: Dark Days Ahead
+
+This project uses **Cataclysm: Dark Days Ahead** (CDDA), which is licensed under the **Creative Commons Attribution-ShareAlike 3.0 Unported License (CC BY-SA 3.0)**.
+
+- **Project:** Cataclysm: Dark Days Ahead
+- **License:** CC BY-SA 3.0
+- **Source:** https://github.com/CleverRaven/Cataclysm-DDA
+- **Website:** https://cataclysmdda.org/
+- **License Details:** https://creativecommons.org/licenses/by-sa/3.0/
+
+**Attribution:** Cataclysm: Dark Days Ahead is developed by the CDDA community and CleverRaven. CDDAi uses CDDA's game executable and data files for automated gameplay testing and AI agent development.
+
+**License Requirements:** Under CC BY-SA 3.0, any modifications or derivatives of CDDA content must also be shared under the same license. CDDAi itself is a separate project that interacts with CDDA but does not modify CDDA's game content.
+
+See [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md) for complete license text and additional third-party components.
