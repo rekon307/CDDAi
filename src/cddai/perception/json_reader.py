@@ -5,6 +5,8 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+from cddai import config
+
 logger = logging.getLogger(__name__)
 
 DEFAULT_BODY_PART_HEALTH: Dict[str, int] = {
@@ -20,8 +22,17 @@ DEFAULT_BODY_PART_HEALTH: Dict[str, int] = {
 class JSONReader:
     """Access CDDA JSON data files for perception layer components."""
 
-    def __init__(self, cdda_data_path: Path) -> None:
-        self.cdda_data_path = Path(cdda_data_path)
+    def __init__(self, cdda_data_path: Path | None = None) -> None:
+        # Story 0.1: Use config default if no path provided (AC#3, AC#6)
+        if cdda_data_path is None:
+            try:
+                self.cdda_data_path = config.get_cdda_data_dir()
+            except FileNotFoundError as exc:
+                raise FileNotFoundError(
+                    "CDDA data directory not found. Run: python scripts/setup_cdda.py"
+                ) from exc
+        else:
+            self.cdda_data_path = Path(cdda_data_path)
         self.cache: Dict[str, Any] = {}
 
     def read_save_file(self, character_name: str = "default") -> Dict[str, Any]:

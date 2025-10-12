@@ -9,6 +9,8 @@ from typing import Optional
 
 import pexpect
 
+from cddai import config
+
 logger = logging.getLogger(__name__)
 
 TERMINAL_ROWS = 24
@@ -21,8 +23,18 @@ VALID_KEYS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789
 class TerminalController:
     """Controls a CDDA process lifecycle via pexpect."""
 
-    def __init__(self, cdda_path: Path | str) -> None:
-        self.cdda_path = Path(cdda_path)
+    def __init__(self, cdda_path: Path | str | None = None) -> None:
+        # Story 0.1: Use config default if no path provided (AC#3, AC#9)
+        if cdda_path is None:
+            try:
+                self.cdda_path = config.get_cdda_executable_path()
+            except FileNotFoundError as exc:
+                raise FileNotFoundError(
+                    "CDDA executable not found. Run: python scripts/setup_cdda.py"
+                ) from exc
+        else:
+            self.cdda_path = Path(cdda_path)
+
         if not self.cdda_path.exists():
             raise FileNotFoundError(f"CDDA executable not found: {self.cdda_path}")
         if not os.access(self.cdda_path, os.X_OK):

@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 from typing import Optional
 
+from cddai import config
 from cddai.execution.terminal_controller import TerminalController
 from cddai.logging_config import (
     configure_logging,
@@ -25,7 +26,7 @@ class SessionManager:
 
     def __init__(
         self,
-        cdda_path: Path | str,
+        cdda_path: Path | str | None = None,
         verify_initial_state: bool = True,
         logs_dir: Path | str | None = None,
         enable_file_logging: bool = True,
@@ -34,12 +35,21 @@ class SessionManager:
         Initialize session manager.
 
         Args:
-            cdda_path: Path to CDDA executable
+            cdda_path: Path to CDDA executable (Story 0.1: defaults to project-local if None)
             verify_initial_state: If True, verify game state capture after spawn (AC#4)
             logs_dir: Directory for log files (default: project_root/logs)
             enable_file_logging: If True, enable file-based logging (AC#9, AC#10)
         """
-        self.cdda_path = Path(cdda_path)
+        # Story 0.1: Use config default if no path provided (AC#3, AC#9)
+        if cdda_path is None:
+            try:
+                self.cdda_path = config.get_cdda_executable_path()
+            except FileNotFoundError as exc:
+                raise FileNotFoundError(
+                    "CDDA executable not found. Run: python scripts/setup_cdda.py"
+                ) from exc
+        else:
+            self.cdda_path = Path(cdda_path)
         self.verify_initial_state = verify_initial_state
         self.controller: Optional[TerminalController] = None
         self.session_start_time: Optional[float] = None

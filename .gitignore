@@ -26,3 +26,6 @@ htmlcov/
 
 # macOS artifacts
 .DS_Store
+
+# CDDA distribution (Story 0.1) - downloaded by setup script
+cdda/
