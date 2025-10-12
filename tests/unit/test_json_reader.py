@@ -25,7 +25,9 @@ def _setup_save_fixture(tmp_path: Path, filename: str = "default.sav", world_nam
 
 
 def _setup_item_fixture(tmp_path: Path, corrupted: bool = False) -> None:
-    items_dir = tmp_path / "data" / "json" / "items"
+    # Story 0.1: Fixtures updated to match new JSONReader path structure
+    # JSONReader expects cdda_data_path to point to data directory, so no "data/" prefix needed
+    items_dir = tmp_path / "json" / "items"
     items_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy(FIXTURE_DIR / "item_water_clean.json", items_dir / "liquids.json")
     if corrupted:
@@ -33,7 +35,8 @@ def _setup_item_fixture(tmp_path: Path, corrupted: bool = False) -> None:
 
 
 def _setup_recipe_fixture(tmp_path: Path, corrupted: bool = False) -> None:
-    recipes_dir = tmp_path / "data" / "json" / "recipes" / "weapons"
+    # Story 0.1: Fixtures updated to match new JSONReader path structure
+    recipes_dir = tmp_path / "json" / "recipes" / "weapons"
     recipes_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy(FIXTURE_DIR / "recipe_stone_knife.json", recipes_dir / "stone_knife.json")
     if corrupted:
