@@ -1,0 +1,193 @@
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>0</epicId>
+    <storyId>0.1</storyId>
+    <title>CDDA Distribution Management</title>
+    <status>Not Started</status>
+    <generatedAt>2025-10-12</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/rek/MAIN/1. Projects/CDDAi/docs/stories/story-0.1.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>developer building the CDDAi AI agent</asA>
+    <iWant>CDDA bundled and managed within the project repository</iWant>
+    <soThat>I can run and test with real CDDA data without external dependencies or version inconsistencies</soThat>
+    <tasks>
+      <task id="1" status="pending">Integrate CDDA Repository (AC: #1, #7)</task>
+      <task id="2" status="pending">Create Automated Setup Script (AC: #2, #10)</task>
+      <task id="3" status="pending">Update Default CDDA Paths (AC: #3, #9)</task>
+      <task id="4" status="pending">Replace Mocks with Real CDDA Integration (AC: #4, #5)</task>
+      <task id="5" status="pending">Update JSONReader for Real Data (AC: #6)</task>
+      <task id="6" status="pending">Documentation and Attribution (AC: #8)</task>
+      <task id="7" status="pending">Validation and Testing</task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">CDDA integrated into project via git submodule at `cdda/` directory, pinned to stable version (0.G or latest)</criterion>
+    <criterion id="AC2">Automated setup script (`scripts/setup_cdda.py` or `.sh`) downloads/initializes CDDA with one command</criterion>
+    <criterion id="AC3">Default CDDA path updated throughout codebase to use `{project-root}/cdda/` instead of external installation paths</criterion>
+    <criterion id="AC4">All existing unit tests updated to use real CDDA executable (remove pexpect mocks where applicable)</criterion>
+    <criterion id="AC5">Integration test added that spawns real CDDA process and validates it runs successfully</criterion>
+    <criterion id="AC6">JSONReader tests updated to use real CDDA data files from `cdda/data/json/`</criterion>
+    <criterion id="AC7">`.gitignore` configured to exclude CDDA build artifacts but include submodule reference</criterion>
+    <criterion id="AC8">README updated with single-command setup instructions and CDDA license attribution</criterion>
+    <criterion id="AC9">Configuration file or environment variable defines CDDA path with sane default (`{project-root}/cdda/`)</criterion>
+    <criterion id="AC10">Validation script verifies CDDA installation is complete and executable</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/PRD.md</path>
+        <title>CDDAi Product Requirements Document</title>
+        <section>Technology Stack</section>
+        <snippet>Terminal I/O: pexpect (Python automation library) - selected via ADR-001 for excellent documentation, proven reliability (21M weekly downloads), and simple API. Architecture Pattern: Hybrid approach at every layer (ASCII+JSON capture, static+adaptive knowledge, context+external storage).</snippet>
+      </doc>
+      <doc>
+        <path>docs/solution-architecture.md</path>
+        <title>Solution Architecture Document</title>
+        <section>Architecture Overview - Layer 1: Execution</section>
+        <snippet>TerminalController: Manages CDDA process lifecycle, sends keypresses, monitors health. Currently requires explicit CDDA path parameter in __init__.</snippet>
+      </doc>
+      <doc>
+        <path>docs/tech-spec-epic-1.md</path>
+        <title>Tech Spec: Epic 1 - Core Infrastructure</title>
+        <section>Component Architecture</section>
+        <snippet>Epic 1 implements Layers 1 and 2 of the architecture. Layer 1 (Execution): TerminalController - Spawns/controls CDDA via pexpect. Layer 2 (Perception): ScreenCapture, JSONReader, StateComposer for hybrid state understanding.</snippet>
+      </doc>
+      <doc>
+        <path>README.md</path>
+        <title>CDDAi README</title>
+        <section>Configuring the CDDA Executable Path</section>
+        <snippet>The TerminalController expects an absolute path to the CDDA executable. On macOS installations this typically lives under the application bundle: /Applications/Cataclysm.app/Contents/MacOS/cataclysm-tiles. Users can store the path in an environment variable: export CDDA_EXECUTABLE="/Applications/Cataclysm.app/Contents/MacOS/cataclysm-tiles"</snippet>
+      </doc>
+      <doc>
+        <path>README.md</path>
+        <title>CDDAi README</title>
+        <section>Environment Setup</section>
+        <snippet>Ensure Python 3.11+. Create virtual environment with python3 -m venv .venv. Activate with source .venv/bin/activate. Install dependencies with pip install -r requirements.txt (pins pexpect==4.9.0 and pytest==7.4.3).</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/cddai/execution/terminal_controller.py</path>
+        <kind>class</kind>
+        <symbol>TerminalController.__init__</symbol>
+        <lines>24-32</lines>
+        <reason>Currently requires explicit cdda_path parameter. Story 0.1 needs to add config default while preserving backward compatibility with explicit path override.</reason>
+      </artifact>
+      <artifact>
+        <path>src/cddai/execution/session_manager.py</path>
+        <kind>class</kind>
+        <symbol>SessionManager</symbol>
+        <lines>1-50</lines>
+        <reason>Session lifecycle management that instantiates TerminalController. Will need to use new config default for CDDA path.</reason>
+      </artifact>
+      <artifact>
+        <path>src/cddai/perception/json_reader.py</path>
+        <kind>class</kind>
+        <symbol>JSONReader</symbol>
+        <lines>1-50</lines>
+        <reason>Reads CDDA data files. Story 0.1 will update to use project-local cdda/data/ path instead of external installation.</reason>
+      </artifact>
+      <artifact>
+        <path>tests/unit/test_terminal_controller.py</path>
+        <kind>test</kind>
+        <symbol>test suite</symbol>
+        <lines>all</lines>
+        <reason>Currently uses mocked pexpect. Story 0.1 AC#4 requires updating some tests to use real CDDA executable while keeping mocks for error conditions.</reason>
+      </artifact>
+      <artifact>
+        <path>.gitignore</path>
+        <kind>config</kind>
+        <symbol>N/A</symbol>
+        <lines>all</lines>
+        <reason>Story 0.1 AC#7 requires adding CDDA build artifact exclusions while keeping submodule reference tracked.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <python>
+        <package name="pexpect" version="4.9.0" ecosystem="PyPI">Terminal automation - core dependency</package>
+        <package name="pytest" version="7.4.3" ecosystem="PyPI">Testing framework</package>
+        <package name="mypy" version=">=1.7.1" ecosystem="PyPI" dev="true">Type checking</package>
+        <package name="black" version=">=23.12.1" ecosystem="PyPI" dev="true">Code formatting</package>
+        <package name="pytest-cov" version=">=4.0" ecosystem="PyPI" dev="true">Coverage reporting</package>
+      </python>
+      <system>
+        <dependency name="git" version="2.39+">Required for submodule management (Story 0.1 AC#1)</dependency>
+        <dependency name="make/cmake" optional="true">Required for building CDDA from source if not using pre-built binary</dependency>
+        <dependency name="C++ compiler (clang/gcc)" optional="true">Required for building CDDA from source</dependency>
+      </system>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint id="C1" type="platform">macOS primary (Darwin 25.0.0), Linux secondary support per NFR004</constraint>
+    <constraint id="C2" type="version">CDDA version must be pinned to stable release (0.G or latest stable tag)</constraint>
+    <constraint id="C3" type="license">CDDA uses CC BY-SA 3.0 license - requires attribution in README and THIRD_PARTY_LICENSES.md</constraint>
+    <constraint id="C4" type="compatibility">Must preserve backward compatibility - existing code using explicit cdda_path parameter must continue to work</constraint>
+    <constraint id="C5" type="architecture">Follow existing patterns: no config.py exists yet, need to create one following stdlib patterns (pathlib, os.getenv)</constraint>
+    <constraint id="C6" type="testing">Preserve existing unit tests (80/80 passing) - add integration tests as complement, not replacement</constraint>
+    <constraint id="C7" type="storage">~500MB disk space required for CDDA source + build artifacts</constraint>
+    <constraint id="C8" type="build">Setup time: 1-2 min for pre-built binary download, 5-15 min for source build</constraint>
+  </constraints>
+  <interfaces>
+    <interface>
+      <name>TerminalController.__init__</name>
+      <kind>class constructor</kind>
+      <signature>def __init__(self, cdda_path: Path | str) -&gt; None</signature>
+      <path>src/cddai/execution/terminal_controller.py:24</path>
+      <usage>Story 0.1 must maintain this signature for backward compatibility. Add config.py with default, but allow explicit override.</usage>
+    </interface>
+    <interface>
+      <name>SessionManager</name>
+      <kind>class</kind>
+      <signature>class SessionManager (context manager)</signature>
+      <path>src/cddai/execution/session_manager.py</path>
+      <usage>Creates TerminalController internally. Should use new config default for cdda_path.</usage>
+    </interface>
+    <interface>
+      <name>JSONReader.__init__</name>
+      <kind>class constructor</kind>
+      <signature>def __init__(self, data_dir: Path) -&gt; None</signature>
+      <path>src/cddai/perception/json_reader.py</path>
+      <usage>Currently expects external CDDA data directory. Story 0.1 should update default to project-local cdda/data/ path.</usage>
+    </interface>
+    <interface>
+      <name>Git Submodule Commands</name>
+      <kind>external tool</kind>
+      <signature>git submodule add &lt;url&gt; &lt;path&gt;, git submodule update --init --recursive</signature>
+      <path>N/A - command line</path>
+      <usage>Story 0.1 AC#1 requires adding CDDA as submodule at cdda/ directory</usage>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>
+      <standard>Testing framework: pytest 7.4.3 with fixtures and parametrization</standard>
+      <standard>Existing pattern: Mock pexpect for unit tests to isolate external dependencies</standard>
+      <standard>Coverage tool: tools/run_coverage.py enforces 80% minimum threshold</standard>
+      <standard>Test organization: tests/unit/ for isolated tests, tests/integration/ (new) for real CDDA tests</standard>
+      <standard>Pytest markers: Add @pytest.mark.integration for tests requiring real CDDA executable</standard>
+      <standard>Test execution: Unit tests run by default (pytest), integration tests opt-in (pytest -m integration)</standard>
+    </standards>
+    <locations>
+      <location>tests/unit/ - Existing unit tests with mocked pexpect (80 tests passing)</location>
+      <location>tests/integration/ - New directory for real CDDA integration tests (AC#5)</location>
+      <location>tools/run_coverage.py - Coverage enforcement tool (reuse for AC validation)</location>
+    </locations>
+    <ideas>
+      <idea ac="AC2">Test scripts/setup_cdda.py on fresh clone - verify CDDA executable created successfully</idea>
+      <idea ac="AC3">Test config.py default path resolution - verify {project-root}/cdda/ resolves correctly</idea>
+      <idea ac="AC3">Test environment variable override - verify CDDA_PATH env var takes precedence over default</idea>
+      <idea ac="AC4">Update test_terminal_controller.py - add integration test with real CDDA spawn (keep mocks for error conditions)</idea>
+      <idea ac="AC5">Create tests/integration/test_cdda_integration.py - spawn real CDDA, send keypress, capture output, close cleanly</idea>
+      <idea ac="AC6">Update test_json_reader.py - use real CDDA data from cdda/data/json/ instead of test fixtures</idea>
+      <idea ac="AC7">Test .gitignore patterns - verify build artifacts excluded, .gitmodules tracked</idea>
+      <idea ac="AC10">Test scripts/validate_cdda.py - verify returns 0 on valid install, 1 on missing/invalid executable</idea>
+      <idea general="Regression">Run full test suite after changes - ensure 80/80 tests still pass (no regressions)</idea>
+      <idea general="Cleanup">Test no zombie processes after session - verify cleanup works with project-local CDDA</idea>
+    </ideas>
+  </tests>
+</story-context>

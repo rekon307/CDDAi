@@ -1,0 +1,9 @@
+{
+  "result": "stone_knife",
+  "time": "30 m",
+  "difficulty": 1,
+  "components": [
+    [["rock", 2]],
+    [["stick", 1]]
+  ]
+}

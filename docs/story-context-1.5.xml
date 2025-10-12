@@ -1,0 +1,260 @@
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>5</storyId>
+    <title>Error Handling and Session Management</title>
+    <status>Draft</status>
+    <generatedAt>2025-10-12</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/rek/MAIN/1. Projects/CDDAi/docs/stories/story-1.5.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>system developer</asA>
+    <iWant>handle common failure modes and manage session lifecycle</iWant>
+    <soThat>the system runs reliably for extended gameplay sessions</soThat>
+    <tasks>- Task 1: Implement Process Health Monitoring (AC: #1, #2)
+  - Add process status checking using `TerminalController.is_alive()`
+  - Implement timeout detection for terminal hangs (10s threshold)
+  - Create crash detection logic monitoring process exit
+  - Log ERROR on crash with exit code and diagnostic context
+  - Log WARNING on timeout with last captured state
+
+- Task 2: Enhance Keypress Validation (AC: #3)
+  - Extend `TerminalController.send_keypress()` whitelist validation
+  - Add validation for special command sequences (multi-character commands)
+  - Log WARNING for invalid keypress attempts
+  - Ensure system continues operation after invalid keypress (no crash)
+  - Add unit tests for invalid keypress handling
+
+- Task 3: Implement Session Lifecycle Management (AC: #4, #5, #6)
+  - Create `SessionManager` class (or enhance existing controller)
+  - Implement `start_session()`: validate executable, spawn CDDA, verify initial capture
+  - Implement `end_session()`: send quit sequence, wait for exit, cleanup resources
+  - Add cleanup verification: check for zombie processes, verify file handle closure
+  - Implement context manager pattern (`__enter__`, `__exit__`) for automatic cleanup
+  - Add session metadata tracking (start time, version info)
+
+- Task 4: Implement Comprehensive Logging System (AC: #9, #10)
+  - Configure Python logging with appropriate levels and formatting
+  - Create session log file with timestamp-based naming
+  - Log all I/O events: keypresses sent, screen captures, JSON reads
+  - Log state transitions: session start/end, crashes, errors
+  - Include session metadata header in log file
+  - Implement log file rotation or archival strategy (simple for MVP)
+  - Ensure logs are flushed on abnormal termination
+
+- Task 5: Implement Crash Recovery (AC: #8)
+  - Add crash detection in main game loop
+  - Log diagnostic information on crash (game state, recent actions, error messages)
+  - Implement `restart()` method in TerminalController (already exists from Story 1.1)
+  - Add manual restart trigger (for MVP, automatic restart deferred to V2)
+  - Document crash recovery workflow in code comments
+
+- Task 6: Extended Stability Testing (AC: #7)
+  - Create long-running test script (60+ turn simulation)
+  - Run test with real CDDA instance
+  - Monitor for crashes, hangs, or resource leaks
+  - Document any issues found and verify fixes
+  - Validate log quality and completeness
+
+- Task 7: Integration and Validation
+  - Update all existing components to use enhanced logging
+  - Test session lifecycle (start → 60 turns → clean shutdown)
+  - Test crash scenario (simulate crash, verify logging and cleanup)
+  - Test timeout scenario (simulate hang, verify detection and logging)
+  - Verify no zombie processes or leaked file handles
+  - Run full test suite to ensure no regressions</tasks>
+  </story>
+
+  <acceptanceCriteria>1. **AC1:** Detects CDDA process crash (process exit) and logs failure with ERROR level including exit code and timestamp
+2. **AC2:** Detects terminal hang (no output for 10+ seconds) using timeout mechanism and logs WARNING with last known state
+3. **AC3:** Handles invalid keypresses gracefully (unknown keys rejected with WARNING log, system continues operation)
+4. **AC4:** Session startup: Validates CDDA executable, spawns process, verifies initial game state capture succeeds
+5. **AC5:** Session shutdown: Sends quit command sequence ('Q' then 'y'), waits for clean exit, closes terminal, saves logs
+6. **AC6:** Cleanup on exit: No zombie processes remain, all file handles closed, logs flushed to disk
+7. **AC7:** System runs for 60+ consecutive turns (approximately 1 hour real-time) without crashes or hangs
+8. **AC8:** Crash recovery: Detects crash, logs diagnostic information, optionally restarts CDDA process (manual trigger for MVP)
+9. **AC9:** Comprehensive logging: All I/O events, state captures, errors logged with timestamps at appropriate levels (DEBUG, INFO, WARNING, ERROR)
+10. **AC10:** Log file management: Creates session log file with timestamp, includes session metadata (start time, CDDA version, Python version), rotates or archives old logs</acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/tech-spec-epic-1.md</path>
+        <title>Tech Spec: Epic 1 - Core Infrastructure</title>
+        <section>6. Implementation Roadmap - Phase 3 (Days 7+)</section>
+        <snippet>Error handling and polish: Add error handling patterns (retry logic, graceful degradation, logging). Testing and bug fixes. Prepare for Epic 2 (Decision Layer).</snippet>
+      </doc>
+      <doc>
+        <path>docs/epic-stories.md</path>
+        <title>CDDAi - Epic Breakdown</title>
+        <section>Story 1.5: Error Handling and Session Management</section>
+        <snippet>Implement robust error handling for: CDDA crashes, terminal hangs, invalid keypresses, unexpected game states. Add session management: graceful startup, stable operation, clean shutdown, basic logging. Runs for 60+ consecutive turns without crashes. Recovery: Can restart CDDA process after crash (manual trigger for MVP).</snippet>
+      </doc>
+      <doc>
+        <path>docs/PRD.md</path>
+        <title>CDDAi Product Requirements Document</title>
+        <section>Non-Functional Requirements: NFR001 - Reliability</section>
+        <snippet>System SHALL demonstrate high reliability through graceful error handling, system stability, and clean resource management. Must handle CDDA crashes, terminal hangs, and invalid inputs without crashing.</snippet>
+      </doc>
+      <doc>
+        <path>docs/PRD.md</path>
+        <title>CDDAi Product Requirements Document</title>
+        <section>Non-Functional Requirements: NFR002 - Performance</section>
+        <snippet>Decision latency target: <5 seconds per turn. Overall system performance should not degrade during extended sessions (60+ turns).</snippet>
+      </doc>
+      <doc>
+        <path>docs/tech-spec-epic-1.md</path>
+        <title>Tech Spec: Epic 1 - Core Infrastructure</title>
+        <section>2. Component Architecture - Layer 1: Execution</section>
+        <snippet>TerminalController: Manages CDDA process lifecycle, sends keypresses, monitors health. Responsibilities include process health monitoring, crash detection, graceful shutdown, and restart capabilities.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/cddai/execution/terminal_controller.py</path>
+        <kind>class</kind>
+        <symbol>TerminalController</symbol>
+        <lines>20-95</lines>
+        <reason>Core class that Story 1.5 will enhance with crash detection, timeout handling, and improved error handling. Already has is_alive(), close(), and restart() methods that will be leveraged for session management.</reason>
+      </artifact>
+      <artifact>
+        <path>src/cddai/execution/terminal_controller.py</path>
+        <kind>method</kind>
+        <symbol>TerminalController.is_alive</symbol>
+        <lines>61-63</lines>
+        <reason>Existing method for process health monitoring that will be used in crash detection logic.</reason>
+      </artifact>
+      <artifact>
+        <path>src/cddai/execution/terminal_controller.py</path>
+        <kind>method</kind>
+        <symbol>TerminalController.close</symbol>
+        <lines>65-85</lines>
+        <reason>Existing graceful shutdown method that will be integrated into session cleanup workflow.</reason>
+      </artifact>
+      <artifact>
+        <path>src/cddai/execution/terminal_controller.py</path>
+        <kind>method</kind>
+        <symbol>TerminalController.restart</symbol>
+        <lines>87-95</lines>
+        <reason>Existing restart method that will be used for crash recovery in Story 1.5.</reason>
+      </artifact>
+      <artifact>
+        <path>src/cddai/perception/screen_capture.py</path>
+        <kind>module</kind>
+        <symbol>logging usage</symbol>
+        <lines>1-100</lines>
+        <reason>Example of existing logging patterns (DEBUG, WARNING) that Story 1.5 should follow for consistency.</reason>
+      </artifact>
+      <artifact>
+        <path>src/cddai/perception/json_reader.py</path>
+        <kind>module</kind>
+        <symbol>error handling patterns</symbol>
+        <lines>1-180</lines>
+        <reason>Example of graceful error handling for missing/corrupted files that Story 1.5 should emulate for consistency.</reason>
+      </artifact>
+      <artifact>
+        <path>tests/unit/test_terminal_controller.py</path>
+        <kind>test</kind>
+        <symbol>test patterns</symbol>
+        <lines>all</lines>
+        <reason>Existing test patterns for mocking pexpect and testing error scenarios that Story 1.5 tests should follow.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <python>
+        <package name="pexpect" version="4.9.0" usage="Terminal automation (TerminalController dependency); provides exception types for error handling" />
+        <package name="pytest" version="7.4.3" usage="Testing framework for unit and integration tests" />
+      </python>
+      <stdlib>
+        <package name="logging" usage="Comprehensive logging system (DEBUG, INFO, WARNING, ERROR levels); log file management" />
+        <package name="time" usage="Timeout detection and timing for hang detection (10s threshold)" />
+        <package name="atexit" usage="Cleanup hooks to ensure resources released on abnormal termination" />
+        <package name="os" usage="Process management and zombie process detection" />
+        <package name="sys" usage="System-level error handling and exit code management" />
+        <package name="pathlib" usage="Log file path handling and directory creation" />
+      </stdlib>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>MUST maintain backward compatibility with existing TerminalController API from Story 1.1</constraint>
+    <constraint>MUST use existing logging patterns: logger = logging.getLogger(__name__); DEBUG for detailed I/O, INFO for state transitions, WARNING for recoverable errors, ERROR for crashes</constraint>
+    <constraint>Error handling: Graceful degradation when possible, fail-fast with clear messages when continuation unsafe</constraint>
+    <constraint>Session lifecycle MUST ensure cleanup even on abnormal termination (use try/finally, context managers, atexit hooks)</constraint>
+    <constraint>Timeout threshold: 10 seconds for hang detection (balance responsiveness vs false positives)</constraint>
+    <constraint>Testing: Unit tests with mocked pexpect for error scenarios, integration test for 60+ turn stability</constraint>
+    <constraint>Code formatting: black (opinionated formatter); Type checking: mypy (all functions must have type hints)</constraint>
+    <constraint>Platform: macOS only (Darwin 25.0.0) per NFR004</constraint>
+    <constraint>Performance: Logging overhead <100ms per turn; overall decision latency must remain <5s per turn per NFR002</constraint>
+    <constraint>No new external dependencies unless absolutely necessary; prefer Python stdlib solutions</constraint>
+  </constraints>
+  <interfaces>
+    <interface>
+      <name>TerminalController.__init__</name>
+      <kind>constructor</kind>
+      <signature>def __init__(self, cdda_path: Path) -> None</signature>
+      <path>src/cddai/execution/terminal_controller.py:22</path>
+      <description>Initializes TerminalController with CDDA executable path. SessionManager will call this during session startup.</description>
+    </interface>
+    <interface>
+      <name>TerminalController.spawn_game</name>
+      <kind>method</kind>
+      <signature>def spawn_game(self) -> None</signature>
+      <path>src/cddai/execution/terminal_controller.py:40</path>
+      <description>Spawns CDDA process using pexpect. SessionManager will use this during startup and crash recovery.</description>
+    </interface>
+    <interface>
+      <name>TerminalController.is_alive</name>
+      <kind>method</kind>
+      <signature>def is_alive(self) -> bool</signature>
+      <path>src/cddai/execution/terminal_controller.py:61</path>
+      <description>Returns True if CDDA process is running. Core method for crash detection in Story 1.5.</description>
+    </interface>
+    <interface>
+      <name>TerminalController.close</name>
+      <kind>method</kind>
+      <signature>def close(self) -> None</signature>
+      <path>src/cddai/execution/terminal_controller.py:65</path>
+      <description>Gracefully shuts down CDDA (sends quit sequence, waits for exit). Used in session shutdown workflow.</description>
+    </interface>
+    <interface>
+      <name>TerminalController.restart</name>
+      <kind>method</kind>
+      <signature>def restart(self) -> None</signature>
+      <path>src/cddai/execution/terminal_controller.py:87</path>
+      <description>Closes and respawns CDDA process. Core method for crash recovery in Story 1.5.</description>
+    </interface>
+    <interface>
+      <name>logging.getLogger</name>
+      <kind>function</kind>
+      <signature>def getLogger(name: str) -> logging.Logger</signature>
+      <path>stdlib</path>
+      <description>Python stdlib logging. Use logging.getLogger(__name__) to create module-specific loggers following established pattern.</description>
+    </interface>
+    <interface>
+      <name>pexpect.spawn.expect</name>
+      <kind>method</kind>
+      <signature>def expect(pattern, timeout=-1)</signature>
+      <path>pexpect library</path>
+      <description>Waits for pattern match or timeout. Story 1.5 uses timeout parameter for hang detection.</description>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>Testing framework: pytest 7.4.3. Unit tests required for all session management functionality with >80% code coverage. Mock pexpect for process error scenarios (crash, hang, invalid state). Integration test for 60+ turn stability using real CDDA instance. Use fixtures for common test setups. Existing test patterns in test_terminal_controller.py should be followed: Mock pexpect.spawn, use pytest.raises for exception testing, caplog for log assertion. Coverage measured with tools/run_coverage.py from Story 1.1.</standards>
+    <locations>tests/unit/test_session_manager.py (new); tests/integration/test_session_stability.py (new); tests/unit/test_terminal_controller.py (update for enhanced error handling)</locations>
+    <ideas>
+      <test ac="AC1">Test crash detection: Mock process exit, verify ERROR log contains exit code and timestamp, verify crash flag set</test>
+      <test ac="AC2">Test hang detection: Mock expect timeout (>10s), verify WARNING log contains last state, verify timeout handled gracefully</test>
+      <test ac="AC3">Test invalid keypress: Send invalid key to TerminalController, verify WARNING log, verify system continues (no exception raised)</test>
+      <test ac="AC4">Test session startup: Mock CDDA spawn, verify executable validation, verify initial capture attempt, test failure modes (missing executable, spawn failure)</test>
+      <test ac="AC5">Test session shutdown: Mock close sequence, verify quit command sent, verify logs saved, test timeout scenario</test>
+      <test ac="AC6">Test cleanup: Verify no zombie processes after close (check os.waitpid), verify file handles closed, verify atexit hooks registered</test>
+      <test ac="AC7">Integration test: Run 60+ turns with real CDDA, monitor for crashes/hangs, verify no resource leaks</test>
+      <test ac="AC8">Test crash recovery: Simulate crash (kill process), verify diagnostic logging (state snapshot, recent actions), test manual restart trigger</test>
+      <test ac="AC9">Test comprehensive logging: Verify DEBUG logs for I/O events, INFO for state transitions, WARNING for errors, ERROR for crashes; verify timestamps present</test>
+      <test ac="AC10">Test log management: Verify session log file created with timestamp, verify metadata header present (Python version, CDDA version, start time), test log rotation logic</test>
+    </ideas>
+  </tests>
+</story-context>

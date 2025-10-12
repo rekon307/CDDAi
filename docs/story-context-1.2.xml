@@ -1,0 +1,260 @@
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>1.2</storyId>
+    <title>ASCII Screen Capture Implementation</title>
+    <status>Draft</status>
+    <generatedAt>2025-10-12</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/rek/MAIN/1. Projects/CDDAi/docs/stories/story-1.2.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>a developer implementing CDDAi perception layer</asA>
+    <iWant>to create ScreenCapture component to capture and clean ASCII terminal output</iWant>
+    <soThat>I can reliably read CDDA's visual game state from the terminal for parsing</soThat>
+    <tasks>
+      - Task 1: Create Perception Package Structure (AC: #1)
+      - Task 2: Implement ScreenCapture Core Methods (AC: #2, #3, #4, #5)
+      - Task 3: Implement ANSI Code Stripping (AC: #6, #7)
+      - Task 4: Create Unit Test Suite (AC: #8, #9, #10)
+      - Task 5: Documentation and Validation (AC: #1-#10)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">perception/ package created with __init__.py under src/cddai/</criterion>
+    <criterion id="AC2">ScreenCapture class created in src/cddai/perception/screen_capture.py with proper initialization accepting TerminalController dependency</criterion>
+    <criterion id="AC3">capture_screen() method captures current terminal screen as raw ASCII text from TerminalController.process.before</criterion>
+    <criterion id="AC4">Implements _wait_for_stable_output() private method that waits for output stabilization (no new text for 100ms, timeout after 500ms)</criterion>
+    <criterion id="AC5">capture_screen() handles timeout scenarios gracefully (returns partial capture if stabilization timeout occurs)</criterion>
+    <criterion id="AC6">strip_ansi_codes() method removes ANSI escape sequences using regex pattern `\033\[[0-9;]*m`</criterion>
+    <criterion id="AC7">Appropriate logging at DEBUG level for captures, WARNING level for timeout scenarios</criterion>
+    <criterion id="AC8">Unit tests in tests/unit/test_screen_capture.py achieve &gt;80% code coverage using mocked TerminalController</criterion>
+    <criterion id="AC9">Tests cover success path, timeout scenarios, ANSI stripping with various color codes</criterion>
+    <criterion id="AC10">Integration with existing Story 1.1 TerminalController verified (import and dependency injection work correctly)</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc path="docs/PRD.md" section="FR002">
+        <title>ASCII Screen Capture Requirement</title>
+        <snippet>System SHALL capture real-time ASCII terminal output from CDDA (80x24+ terminal buffer), parse game state from visual display, and handle ANSI escape sequences, color codes, and special characters correctly.</snippet>
+        <relevance>Defines core functional requirement for screen capture functionality</relevance>
+      </doc>
+      <doc path="docs/PRD.md" section="NFR002">
+        <title>Performance - Screen Capture Latency</title>
+        <snippet>Screen capture and parsing MUST complete within 500ms per turn</snippet>
+        <relevance>Performance constraint for capture_screen() implementation</relevance>
+      </doc>
+      <doc path="docs/PRD.md" section="NFR003">
+        <title>Code Quality - Test Coverage</title>
+        <snippet>Clear separation between components: screen capture, parser, knowledge retrieval, decision loop, execution. Well-documented code with inline comments explaining non-obvious logic. Comprehensive decision logs enable debugging of AI behavior. Unit tests with >80% code coverage.</snippet>
+        <relevance>Testing requirement - AC8 must achieve >80% coverage</relevance>
+      </doc>
+      <doc path="docs/tech-spec-epic-1.md" section="4.2">
+        <title>ScreenCapture Component Specification</title>
+        <snippet>Complete implementation specification for ScreenCapture class including __init__(), capture_screen(), _wait_for_stable_output(), and strip_ansi_codes() methods. Includes stability wait (100ms threshold), timeout protection (500ms max), ANSI regex pattern (\033\[[0-9;]*m), and error handling strategy.</snippet>
+        <relevance>Authoritative technical specification for all implementation details</relevance>
+      </doc>
+      <doc path="docs/tech-spec-epic-1.md" section="2.2">
+        <title>Layer 2: Perception Layer Architecture</title>
+        <snippet>ScreenCapture - Reads ASCII terminal buffer using pexpect. Part of Perception Layer (Layer 2) responsible for capturing game state. Depends on Layer 1 TerminalController.</snippet>
+        <relevance>Defines ScreenCapture's architectural position and dependencies</relevance>
+      </doc>
+      <doc path="docs/tech-spec-epic-1.md" section="6">
+        <title>Implementation Roadmap - Phase 1 Day 2</title>
+        <snippet>Day 2: Implement ScreenCapture with basic capture_screen() method, ANSI code stripping, and unit tests. Integration test: Spawn CDDA, capture screen, print output.</snippet>
+        <relevance>Implementation sequence and integration testing approach</relevance>
+      </doc>
+      <doc path="docs/solution-architecture.md" section="2.2">
+        <title>Layered Architecture Overview</title>
+        <snippet>Layer 2: Perception Layer (Senses) - ScreenCapture reads ASCII terminal buffer, ScreenParser extracts game state from ASCII, JSONReader parses CDDA data files, StateComposer merges ASCII + JSON into unified state.</snippet>
+        <relevance>System-wide architecture context for perception layer</relevance>
+      </doc>
+      <doc path="docs/solution-architecture.md" section="4.2">
+        <title>ScreenCapture Component Details</title>
+        <snippet>Purpose: Read current ASCII terminal output from CDDA. Responsibilities: Capture raw ASCII text from terminal buffer, Wait for output to stabilize, Strip ANSI color codes, Handle timeout gracefully. Dependencies: TerminalController (Layer 1), re (stdlib).</snippet>
+        <relevance>Detailed component responsibilities and dependencies</relevance>
+      </doc>
+    </docs>
+    <code>
+      <artifact path="src/cddai/execution/terminal_controller.py" lines="20-30">
+        <kind>class</kind>
+        <symbol>TerminalController</symbol>
+        <reason>Dependency that ScreenCapture will receive via constructor injection. Must import and accept instance of this class in __init__(). ScreenCapture will access self.terminal.process.before to read terminal buffer.</reason>
+      </artifact>
+      <artifact path="src/cddai/execution/terminal_controller.py" lines="30">
+        <kind>attribute</kind>
+        <symbol>TerminalController.process</symbol>
+        <reason>pexpect.spawn instance containing the CDDA terminal process. ScreenCapture.capture_screen() reads from process.before buffer. Type: Optional[pexpect.spawn]</reason>
+      </artifact>
+      <artifact path="tests/unit/test_terminal_controller.py" lines="54-87">
+        <kind>fixture</kind>
+        <symbol>process_factory</symbol>
+        <reason>Example pattern for mocking pexpect.spawn in unit tests. ScreenCapture tests (AC8) should follow similar mock pattern to avoid requiring real CDDA process.</reason>
+      </artifact>
+      <artifact path="tests/unit/test_terminal_controller.py" lines="37-42">
+        <kind>fixture</kind>
+        <symbol>fake_executable</symbol>
+        <reason>Example pattern for creating test fixtures with temporary paths. May be useful for ScreenCapture test setup.</reason>
+      </artifact>
+      <artifact path="src/cddai/execution/__init__.py">
+        <kind>package</kind>
+        <symbol>cddai.execution</symbol>
+        <reason>Existing Layer 1 package structure. ScreenCapture will create parallel perception package at same level: src/cddai/perception/</reason>
+      </artifact>
+      <artifact path="tests/unit/__init__.py">
+        <kind>package</kind>
+        <symbol>tests.unit</symbol>
+        <reason>Existing unit test package. ScreenCapture tests will add test_screen_capture.py to this directory.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <python>
+        <package name="pexpect" version="4.9.0" scope="runtime">
+          <source>requirements.txt:1</source>
+          <usage>Terminal automation library (Story 1.1 dependency). ScreenCapture accesses pexpect.spawn via TerminalController.process. No direct import needed unless type hinting.</usage>
+        </package>
+        <package name="pytest" version="7.4.3" scope="test">
+          <source>requirements.txt:2</source>
+          <usage>Testing framework for unit tests (AC8). Use pytest fixtures for mocking TerminalController. Run with tools/run_coverage.py for coverage validation.</usage>
+        </package>
+        <stdlib>
+          <module name="re">
+            <usage>Regex pattern matching for strip_ansi_codes() - pattern: \033\[[0-9;]*m (AC6)</usage>
+          </module>
+          <module name="time">
+            <usage>Timing operations for _wait_for_stable_output() - time.time() and time.sleep() (AC4)</usage>
+          </module>
+          <module name="logging">
+            <usage>Logger instance for DEBUG and WARNING level logging (AC7). Pattern: logger = logging.getLogger(__name__)</usage>
+          </module>
+        </stdlib>
+      </python>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="architecture">
+      <description>Layer 2 Perception component - must not depend on higher layers (Layer 3+). Only depends on Layer 1 TerminalController.</description>
+      <source>docs/solution-architecture.md Section 2.2</source>
+    </constraint>
+    <constraint type="pattern">
+      <description>Dependency Injection pattern - accept TerminalController in __init__() for testability and loose coupling. Do not instantiate TerminalController internally.</description>
+      <source>story-1.2.md Dev Notes - Design Patterns</source>
+    </constraint>
+    <constraint type="error-handling">
+      <description>Graceful degradation - return partial capture on timeout rather than raising exception. Return empty string if no terminal output available.</description>
+      <source>story-1.2.md Dev Notes - Error Handling Strategy</source>
+    </constraint>
+    <constraint type="performance">
+      <description>Stability wait: 100ms no-change threshold. Timeout: 500ms maximum wait to meet NFR002 requirement (screen capture within 500ms per turn).</description>
+      <source>docs/PRD.md NFR002, docs/tech-spec-epic-1.md Section 4.2</source>
+    </constraint>
+    <constraint type="logging">
+      <description>DEBUG level for normal captures, WARNING level for timeout scenarios. Follow established pattern: logger = logging.getLogger(__name__)</description>
+      <source>story-1.2.md AC7, terminal_controller.py pattern</source>
+    </constraint>
+    <constraint type="testing">
+      <description>Mock TerminalController.process to avoid requiring actual CDDA process. Use pytest fixtures for common test setups. Target >80% code coverage per NFR003.</description>
+      <source>docs/PRD.md NFR003, story-1.2.md Dev Notes - Testing Approach</source>
+    </constraint>
+    <constraint type="platform">
+      <description>macOS only (Darwin 25.0.0). Python 3.11+ required. No new external dependencies beyond stdlib (re, time, logging) and existing pexpect.</description>
+      <source>docs/PRD.md NFR004, story-1.2.md Dev Notes - Technical Constraints</source>
+    </constraint>
+  </constraints>
+  <interfaces>
+    <interface kind="class-dependency">
+      <name>TerminalController</name>
+      <signature>TerminalController.__init__(cdda_path: Path | str) -> None</signature>
+      <path>src/cddai/execution/terminal_controller.py:23-28</path>
+      <usage>Pass instance to ScreenCapture.__init__(terminal_controller: TerminalController). Access via self.terminal.process.before to read terminal buffer.</usage>
+    </interface>
+    <interface kind="attribute-access">
+      <name>TerminalController.process</name>
+      <signature>process: Optional[pexpect.spawn]</signature>
+      <path>src/cddai/execution/terminal_controller.py:30</path>
+      <usage>Access process.before buffer to read raw ASCII terminal output. Check if process is not None before accessing.</usage>
+    </interface>
+    <interface kind="method-call">
+      <name>TerminalController.is_alive</name>
+      <signature>is_alive() -> bool</signature>
+      <path>src/cddai/execution/terminal_controller.py:61-63</path>
+      <usage>Optional: Use to verify process is running before attempting capture. Not strictly required per spec but available if needed.</usage>
+    </interface>
+    <interface kind="import">
+      <name>pexpect module</name>
+      <signature>import pexpect</signature>
+      <path>external-dependency</path>
+      <usage>Already in requirements.txt from Story 1.1. ScreenCapture doesn't need to import directly (accesses via TerminalController.process), but may reference pexpect types for type hints.</usage>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>
+Testing framework: pytest 7.4.3
+Coverage target: &gt;80% code coverage per NFR003
+Test isolation: Mock TerminalController.process to avoid requiring actual CDDA process
+Fixtures: Use pytest fixtures for common test setups (follow test_terminal_controller.py pattern)
+Coverage validation: Use tools/run_coverage.py from Story 1.1
+Test organization: Unit tests in tests/unit/test_screen_capture.py
+Assertion style: pytest assertions with descriptive messages
+Mock pattern: Create DummyProcess class mimicking pexpect.spawn interface (see test_terminal_controller.py:54-87)
+    </standards>
+    <locations>
+      <location>tests/unit/test_screen_capture.py</location>
+      <location>tools/run_coverage.py (existing - for coverage validation)</location>
+    </locations>
+    <ideas>
+      <test id="T1" ac_ref="AC2,AC3">
+        <description>Test ScreenCapture.__init__() accepts TerminalController and stores as self.terminal</description>
+        <approach>Create mock TerminalController, instantiate ScreenCapture, assert self.terminal is set correctly</approach>
+      </test>
+      <test id="T2" ac_ref="AC3">
+        <description>Test capture_screen() success path - stable output captured from process.before</description>
+        <approach>Mock terminal.process.before with sample text, verify capture_screen() returns it after stabilization</approach>
+      </test>
+      <test id="T3" ac_ref="AC4,AC5">
+        <description>Test capture_screen() timeout scenario - returns partial capture with warning log</description>
+        <approach>Mock _wait_for_stable_output() to return False, verify partial capture returned and WARNING logged</approach>
+      </test>
+      <test id="T4" ac_ref="AC3,AC5">
+        <description>Test capture_screen() with process.before = None (no terminal output)</description>
+        <approach>Mock terminal.process.before as None, verify empty string returned gracefully</approach>
+      </test>
+      <test id="T5" ac_ref="AC6,AC9">
+        <description>Test strip_ansi_codes() removes ANSI escape sequences</description>
+        <approach>Test with various ANSI codes: \033[32m (green), \033[0m (reset), \033[1;31m (bold red), verify all stripped</approach>
+      </test>
+      <test id="T6" ac_ref="AC6,AC9">
+        <description>Test strip_ansi_codes() with text containing no ANSI codes</description>
+        <approach>Pass plain ASCII text, verify returned unchanged</approach>
+      </test>
+      <test id="T7" ac_ref="AC4">
+        <description>Test _wait_for_stable_output() returns True when output stabilizes</description>
+        <approach>Mock timing to simulate 100ms of no new output, verify method returns True</approach>
+      </test>
+      <test id="T8" ac_ref="AC4,AC5">
+        <description>Test _wait_for_stable_output() returns False on timeout (500ms exceeded)</description>
+        <approach>Mock timing to simulate continuous output changes, verify timeout after 500ms returns False</approach>
+      </test>
+      <test id="T9" ac_ref="AC10">
+        <description>Test integration with TerminalController - import and dependency injection work</description>
+        <approach>Import both classes, create real TerminalController with fake executable, inject into ScreenCapture, verify initialization succeeds</approach>
+      </test>
+      <test id="T10" ac_ref="AC7">
+        <description>Test logging at DEBUG level for successful captures</description>
+        <approach>Use pytest caplog fixture, capture successful screen, assert DEBUG log message contains character count</approach>
+      </test>
+      <test id="T11" ac_ref="AC7">
+        <description>Test logging at WARNING level for timeout scenarios</description>
+        <approach>Use pytest caplog fixture, trigger timeout scenario, assert WARNING log message about incomplete output</approach>
+      </test>
+      <test id="T12" ac_ref="AC8">
+        <description>Validate >80% code coverage using tools/run_coverage.py</description>
+        <approach>Run coverage tool after all tests implemented, verify coverage percentage exceeds 80%</approach>
+      </test>
+    </ideas>
+  </tests>
+</story-context>

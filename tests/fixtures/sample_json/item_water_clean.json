@@ -1,0 +1,14 @@
+[
+  {
+    "type": "COMESTIBLE",
+    "id": "water_clean",
+    "name": { "str": "clean water" },
+    "volume": "250 ml"
+  },
+  {
+    "type": "COMESTIBLE",
+    "id": "water_dirty",
+    "name": { "str": "dirty water" },
+    "volume": "250 ml"
+  }
+]

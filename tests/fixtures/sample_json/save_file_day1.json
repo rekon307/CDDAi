@@ -1,0 +1,19 @@
+{
+  "health": {
+    "head": 80,
+    "torso": 100
+  },
+  "thirst": 340,
+  "hunger": 0,
+  "fatigue": 0,
+  "morale": 12,
+  "inventory": [
+    {"id": "water_clean", "charges": 2},
+    {"id": "knife_combat", "charges": 0}
+  ],
+  "skills": {
+    "survival": 2,
+    "fabrication": 1
+  },
+  "world_time": 480
+}

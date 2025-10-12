@@ -1,0 +1,211 @@
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>1</storyId>
+    <title>Project Setup and Terminal Controller</title>
+    <status>Draft</status>
+    <generatedAt>2025-10-12</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/rek/MAIN/1. Projects/CDDAi/docs/stories/story-1.1.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>developer implementing CDDAi core infrastructure</asA>
+    <iWant>to set up project foundation and create TerminalController for CDDA process management</iWant>
+    <soThat>I can enable reliable programmatic control of CDDA game sessions</soThat>
+    <tasks>
+- Task 1: Project Infrastructure Setup (AC: #1, #2)
+  - Create directory structure: src/cddai/execution/, tests/unit/, docs/
+  - Add __init__.py files to all Python package directories
+  - Create and activate Python virtual environment
+  - Install pexpect 4.9.0 and pytest 7.4.3
+  - Create requirements.txt with pinned versions
+  - Create .gitignore for Python, macOS, venv
+
+- Task 2: Implement TerminalController Core Methods (AC: #3, #4, #5)
+  - Create src/cddai/execution/terminal_controller.py with class definition
+  - Implement __init__() with path validation and error handling (AC: #8)
+  - Implement spawn_game() using pexpect.spawn with encoding and timeout
+  - Implement send_keypress() with whitelist validation and process health check
+  - Implement is_alive() to check process status
+
+- Task 3: Implement Lifecycle Management (AC: #6, #7)
+  - Implement close() with graceful quit sequence and force kill fallback
+  - Implement restart() method (close + spawn_game)
+  - Add comprehensive error handling for all methods
+  - Add Python logging throughout with appropriate levels (AC: #10)
+
+- Task 4: Create Unit Test Suite (AC: #9)
+  - Create tests/unit/test_terminal_controller.py with pytest fixtures
+  - Mock pexpect.spawn for isolated testing
+  - Test __init__ error cases (missing file, no execute permission)
+  - Test spawn_game() success and failure paths
+  - Test send_keypress() with valid/invalid keys and dead process
+  - Test is_alive() with active and terminated processes
+  - Test close() graceful shutdown and force kill scenarios
+  - Test restart() sequence
+  - Verify >80% code coverage with pytest-cov
+
+- Task 5: Documentation and Validation (AC: #1-#10)
+  - Create README.md with project description, setup instructions, usage examples
+  - Document CDDA executable path configuration
+  - Run all unit tests and verify passing
+  - Validate project structure matches tech spec layout
+  - Verify requirements.txt is complete and accurate
+</tasks>
+  </story>
+
+  <acceptanceCriteria>
+1. **AC1:** Project directory structure created with src/cddai/, tests/, docs/, and proper Python package initialization
+2. **AC2:** Virtual environment set up with Python 3.11+ and pexpect 4.9.0 installed
+3. **AC3:** TerminalController class can spawn CDDA process using pexpect with configurable executable path
+4. **AC4:** TerminalController validates keypresses against whitelist and sends to game process
+5. **AC5:** TerminalController detects process health (is_alive() method works correctly)
+6. **AC6:** TerminalController handles graceful shutdown (close() method with quit sequence)
+7. **AC7:** TerminalController implements restart() for crash recovery
+8. **AC8:** Error handling covers missing executable, permission errors, and process death
+9. **AC9:** Unit tests achieve >80% code coverage using mocked pexpect
+10. **AC10:** All logging uses Python logging module at appropriate levels (DEBUG, INFO, WARNING, ERROR)
+</acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/tech-spec-epic-1.md</path>
+        <title>Tech Spec: Epic 1 - Core Infrastructure</title>
+        <section>4.1 Component: TerminalController</section>
+        <snippet>Complete implementation specification for TerminalController class including all methods (__init__, spawn_game, send_keypress, is_alive, restart, close), error handling patterns, logging strategy, and pexpect integration details</snippet>
+      </doc>
+      <doc>
+        <path>docs/tech-spec-epic-1.md</path>
+        <title>Tech Spec: Epic 1 - Core Infrastructure</title>
+        <section>5.1 Unit Testing</section>
+        <snippet>Testing strategy with mocked pexpect, fixture examples, and >80% coverage target. Includes concrete test examples for TerminalController unit tests.</snippet>
+      </doc>
+      <doc>
+        <path>docs/tech-spec-epic-1.md</path>
+        <title>Tech Spec: Epic 1 - Core Infrastructure</title>
+        <section>6.1 Implementation Roadmap - Phase 1 Day 1</section>
+        <snippet>Day 1 implementation plan: (1) Project setup - venv, dependencies, directory structure (2) Implement TerminalController - basic spawn/close methods (3) Unit tests with mocked pexpect</snippet>
+      </doc>
+      <doc>
+        <path>docs/solution-architecture.md</path>
+        <title>CDDAi Solution Architecture</title>
+        <section>2.2 Layer Architecture Diagram</section>
+        <snippet>Layer 1 (Execution Layer) contains TerminalController - spawns/controls CDDA via pexpect. Lowest level of 5-layer monolithic architecture.</snippet>
+      </doc>
+      <doc>
+        <path>docs/solution-architecture.md</path>
+        <title>CDDAi Solution Architecture</title>
+        <section>4.1 Layer 1: Execution Layer - TerminalController</section>
+        <snippet>Detailed component description: purpose (manage CDDA process lifecycle), responsibilities (spawn, send keypresses, detect crashes, clean shutdown), key methods with signatures, dependencies (pexpect 4.9.0), error handling strategy, testing approach</snippet>
+      </doc>
+      <doc>
+        <path>docs/solution-architecture.md</path>
+        <title>CDDAi Solution Architecture</title>
+        <section>6.2 Dependency Injection Pattern</section>
+        <snippet>Use dependency injection for testability - pass dependencies at initialization rather than creating them internally. Enables mocking in tests.</snippet>
+      </doc>
+      <doc>
+        <path>docs/solution-architecture.md</path>
+        <title>CDDAi Solution Architecture</title>
+        <section>6.3 Error Handling Patterns</section>
+        <snippet>Three patterns: (1) Fail Fast for critical errors (invalid config, missing executable) (2) Retry with Backoff for transient errors (3) Graceful Degradation for non-critical failures</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>CDDAi Product Requirements Document</title>
+        <section>Functional Requirements FR001</section>
+        <snippet>Terminal Game Control: System SHALL programmatically launch CDDA in terminal, send keypresses to control game, and maintain reliable I/O synchronization for duration of gameplay sessions</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>CDDAi Product Requirements Document</title>
+        <section>Non-Functional Requirements NFR001</section>
+        <snippet>Reliability - System Stability: System MUST run for 3+ in-game days without crashes. Target <5 crashes per 100 game turns. Terminal I/O MUST remain synchronized.</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>CDDAi Product Requirements Document</title>
+        <section>Non-Functional Requirements NFR004</section>
+        <snippet>Platform Compatibility: MUST work on macOS (Darwin 25.0.0). CDDA version: Latest stable only. Cross-platform support OUT OF SCOPE for MVP.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <!-- No existing code - this is the first story establishing project foundation -->
+    </code>
+    <dependencies>
+      <python version="3.11+">
+        <package name="pexpect" version="4.9.0">Terminal automation library for spawning and controlling CDDA process</package>
+        <package name="pytest" version="7.4.3">Testing framework for unit and integration tests</package>
+        <package name="black" version="23.12.1">Code formatter</package>
+        <package name="mypy" version="1.7.1">Static type checking</package>
+      </python>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="architecture">
+      Layered architecture pattern - TerminalController is Layer 1 (Execution Layer). Lower layers never depend on higher layers (clean architecture principle).
+    </constraint>
+    <constraint type="platform">
+      macOS only (Darwin 25.0.0). Python 3.11+ required. pexpect 4.9.0 for terminal automation.
+    </constraint>
+    <constraint type="design-pattern">
+      Dependency Injection: Pass cdda_path at initialization for testability. Use Python logging module at appropriate levels (DEBUG for keypresses, INFO for lifecycle, WARNING for restarts, ERROR for failures).
+    </constraint>
+    <constraint type="security">
+      Keypress whitelist validation: only allow alphanumeric + space + newline. No arbitrary command injection. Path validation at init (exists, is_file, is_executable).
+    </constraint>
+    <constraint type="error-handling">
+      Fail Fast pattern for critical errors (missing executable, permission errors). Graceful degradation for process crashes (restart capability). Log all errors at ERROR level.
+    </constraint>
+    <constraint type="testing">
+      >80% code coverage required (NFR003). Unit tests MUST use mocked pexpect (no real CDDA required). Integration tests use real CDDA process for validation.
+    </constraint>
+    <constraint type="project-structure">
+      Follow tech spec directory layout: src/cddai/execution/, tests/unit/. Use __init__.py for Python package initialization. Python best practices (type hints, docstrings).
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <!-- No existing interfaces to call - this story creates the foundational TerminalController interface -->
+    <interface name="pexpect.spawn" kind="external-library" signature="pexpect.spawn(command, encoding=None, timeout=None)" path="pexpect library">
+      pexpect library method to spawn a child application and control it. Used by TerminalController.spawn_game() to launch CDDA process.
+    </interface>
+    <interface name="pexpect.process.send" kind="external-library" signature="process.send(s)" path="pexpect library">
+      Send string to child application stdin. Used by TerminalController.send_keypress() to inject keypresses to CDDA.
+    </interface>
+    <interface name="pexpect.process.isalive" kind="external-library" signature="process.isalive()" path="pexpect library">
+      Check if child application is still running. Used by TerminalController.is_alive() to detect crashes.
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Testing framework: pytest 7.4.3 with fixtures for reusable test setups. Mock pexpect.spawn for unit tests to avoid requiring CDDA installation. Use fixture-based approach with sample data in tests/fixtures/. Target >80% code coverage measured with pytest-cov. Follow test naming convention: test_&lt;method_name&gt;_&lt;scenario&gt; (e.g., test_send_keypress_invalid_key). Separate unit tests (fast, isolated) from integration tests (slower, real components). Type hints throughout for clarity.
+    </standards>
+    <locations>
+      <location>tests/unit/test_terminal_controller.py</location>
+      <location>tests/integration/ (future stories)</location>
+      <location>tests/conftest.py (shared fixtures)</location>
+    </locations>
+    <ideas>
+      <test ac="1">Validate project directory structure created correctly (src/cddai/execution/, tests/unit/, docs/)</test>
+      <test ac="2">Verify venv creation and pexpect 4.9.0 installation</test>
+      <test ac="3">Unit test: __init__ with valid path succeeds, invalid path raises FileNotFoundError</test>
+      <test ac="3">Unit test: spawn_game() calls pexpect.spawn with correct arguments (encoding='utf-8', timeout=30)</test>
+      <test ac="4">Unit test: send_keypress('e') with valid key succeeds, invalid key (e.g., '&') raises ValueError</test>
+      <test ac="4">Unit test: send_keypress() on dead process raises RuntimeError</test>
+      <test ac="5">Unit test: is_alive() returns True when process running, False when terminated</test>
+      <test ac="6">Unit test: close() sends 'Q', 'y', expects EOF with 5s timeout</test>
+      <test ac="6">Unit test: close() on timeout force kills with SIGTERM</test>
+      <test ac="7">Unit test: restart() calls close() then spawn_game()</test>
+      <test ac="8">Unit test: __init__ with non-existent path raises FileNotFoundError with helpful message</test>
+      <test ac="8">Unit test: __init__ with non-executable file raises PermissionError</test>
+      <test ac="9">Integration test: Spawn real CDDA, send 'e', verify process responds</test>
+      <test ac="9">Code coverage report: pytest --cov=src/cddai/execution --cov-report=html, verify >80%</test>
+      <test ac="10">Verify all log statements use Python logging module (grep for print statements = 0)</test>
+    </ideas>
+  </tests>
+</story-context>

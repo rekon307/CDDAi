@@ -1,0 +1,271 @@
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>1.3</storyId>
+    <title>JSON Game State Reader</title>
+    <status>Draft</status>
+    <generatedAt>2025-10-12T04:50:15+0300</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/rek/MAIN/1. Projects/CDDAi/docs/stories/story-1.3.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>a developer implementing CDDAi perception layer</asA>
+    <iWant>to create JSONReader component to parse CDDA's JSON data files</iWant>
+    <soThat>I have access to complete structured game data (ground truth) to validate and complement ASCII screen parsing</soThat>
+    <tasks>
+      <task id="1" acs="#1">
+        <title>Create JSONReader Component Structure</title>
+        <subtasks>
+          <subtask>Create src/cddai/perception/json_reader.py with class definition</subtask>
+          <subtask>Implement __init__() accepting cdda_data_path parameter (Path type)</subtask>
+          <subtask>Initialize self.cache dictionary for caching frequently accessed data</subtask>
+          <subtask>Add logging setup (logger = logging.getLogger(__name__))</subtask>
+          <subtask>Verify module imports correctly and integrates with perception package</subtask>
+        </subtasks>
+      </task>
+      <task id="2" acs="#2, #3, #4">
+        <title>Implement Save File Reading</title>
+        <subtasks>
+          <subtask>Implement read_save_file() method with character_name parameter (default="default")</subtask>
+          <subtask>Locate save file at {data_path}/save/{character_name}.sav</subtask>
+          <subtask>Parse JSON and extract relevant fields: health, thirst, hunger, fatigue, morale, inventory, skills, world_time</subtask>
+          <subtask>Handle missing save file: return empty dict, log warning at WARNING level</subtask>
+          <subtask>Handle corrupted JSON: raise ValueError with filename and error context</subtask>
+          <subtask>Add logging at DEBUG level for successful save file reads</subtask>
+        </subtasks>
+      </task>
+      <task id="3" acs="#5, #8">
+        <title>Implement Item Definition Lookup</title>
+        <subtasks>
+          <subtask>Implement get_item_definition() method accepting item_id parameter</subtask>
+          <subtask>Check cache first using cache_key = f"item_{item_id}"</subtask>
+          <subtask>If not cached: search {data_path}/data/json/items/*.json recursively</subtask>
+          <subtask>Handle both list and single object JSON structures (CDDA format quirk)</subtask>
+          <subtask>Cache result before returning (items are static data)</subtask>
+          <subtask>Return None if item not found, log at DEBUG level</subtask>
+          <subtask>Handle corrupted JSON files gracefully (log warning, continue to next file)</subtask>
+        </subtasks>
+      </task>
+      <task id="4" acs="#6, #7, #8">
+        <title>Implement Recipe Lookup</title>
+        <subtasks>
+          <subtask>Implement get_recipe() method accepting recipe_id parameter</subtask>
+          <subtask>Check cache first using cache_key = f"recipe_{recipe_id}"</subtask>
+          <subtask>If not cached: search {data_path}/data/json/recipes/*.json recursively</subtask>
+          <subtask>Handle both list and single object JSON structures</subtask>
+          <subtask>Cache result before returning (recipes are static data)</subtask>
+          <subtask>Return None if recipe not found, log at DEBUG level</subtask>
+          <subtask>Match recipe by "result" field (not "id" field, per CDDA structure)</subtask>
+        </subtasks>
+      </task>
+      <task id="5" acs="#9, #10">
+        <title>Create Test Fixtures and Unit Tests</title>
+        <subtasks>
+          <subtask>Create tests/fixtures/sample_json/ directory structure</subtask>
+          <subtask>Create fixture: save_file_day1.json (early game save with known values)</subtask>
+          <subtask>Create fixture: item_water_clean.json (water item definition)</subtask>
+          <subtask>Create fixture: recipe_stone_knife.json (crafting recipe example)</subtask>
+          <subtask>Create fixture: corrupted.json (invalid JSON for error testing)</subtask>
+          <subtask>Create tests/unit/test_json_reader.py with pytest structure</subtask>
+          <subtask>Test read_save_file() success path with fixture save file</subtask>
+          <subtask>Test read_save_file() missing file (returns empty dict, logs warning)</subtask>
+          <subtask>Test read_save_file() corrupted JSON (raises ValueError)</subtask>
+          <subtask>Test get_item_definition() success path with cache miss then cache hit</subtask>
+          <subtask>Test get_recipe() success path with cache behavior validation</subtask>
+          <subtask>Test handling of list vs single object JSON structures</subtask>
+          <subtask>Verify &gt;80% coverage using tools/run_coverage.py</subtask>
+        </subtasks>
+      </task>
+      <task id="6" acs="#1-#10">
+        <title>Documentation and Validation</title>
+        <subtasks>
+          <subtask>Update README.md with JSONReader usage example and caching behavior notes</subtask>
+          <subtask>Document CDDA JSON format quirks (list vs object, recipe "result" field)</subtask>
+          <subtask>Run all unit tests and verify passing</subtask>
+          <subtask>Verify coverage exceeds 80% threshold</subtask>
+          <subtask>Validate story structure matches tech spec Section 6 Phase 2 Day 4</subtask>
+        </subtasks>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">JSONReader class created in src/cddai/perception/json_reader.py with proper initialization accepting cdda_data_path (Path to CDDA data directory)</criterion>
+    <criterion id="AC2">read_save_file() method reads current character save file from {data_path}/save/ and extracts relevant fields (health, thirst, hunger, fatigue, morale, inventory, skills, world_time)</criterion>
+    <criterion id="AC3">Handles missing save file gracefully (returns empty dict with warning log, no crash)</criterion>
+    <criterion id="AC4">Handles invalid/corrupted JSON with clear error message (raises ValueError with filename context)</criterion>
+    <criterion id="AC5">get_item_definition() method reads item stats from game data files at {data_path}/data/json/items/*.json with caching</criterion>
+    <criterion id="AC6">get_recipe() method reads crafting recipe details from {data_path}/data/json/recipes/*.json with caching</criterion>
+    <criterion id="AC7">Cache strategy: item definitions and recipes cached on first read (static data), save file re-read every call (dynamic data)</criterion>
+    <criterion id="AC8">Handles CDDA JSON format quirks (both list and single object structures)</criterion>
+    <criterion id="AC9">Unit tests in tests/unit/test_json_reader.py achieve &gt;80% code coverage using fixture JSON files</criterion>
+    <criterion id="AC10">Tests cover success paths, missing files, corrupted JSON, caching behavior, and list vs object JSON structures</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/tech-spec-epic-1.md</path>
+        <title>Tech Spec: Epic 1 - Core Infrastructure (Perception and Execution Layer)</title>
+        <section>Section 4.4 - JSONReader Component Implementation</section>
+        <snippet>Complete specification for JSONReader class including init, read_save_file(), get_item_definition(), get_recipe() methods. Cache strategy: item definitions and recipes cached on first read (static data), save file re-read every call (dynamic data). Handle CDDA JSON format quirks (both list and single object structures). Error handling: missing files return None/empty dict, corrupted files raise ValueError.</snippet>
+      </doc>
+      <doc>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/tech-spec-epic-1.md</path>
+        <title>Tech Spec: Epic 1 - Core Infrastructure (Perception and Execution Layer)</title>
+        <section>Section 2.2 - Component Responsibilities: Layer 2 Perception</section>
+        <snippet>JSONReader: Reads CDDA JSON save files and data files. Responsibilities: Read character save file (player stats, inventory, skills), Read item definitions (stats, recipes, effects), Read game data files, Cache frequently accessed data. Caching strategy: item definitions cached on first read (rarely change), save file re-read every turn (changes frequently), game data cached entire files (never change during session).</snippet>
+      </doc>
+      <doc>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/tech-spec-epic-1.md</path>
+        <title>Tech Spec: Epic 1 - Core Infrastructure (Perception and Execution Layer)</title>
+        <section>Section 5.1 - Unit Testing Approach</section>
+        <snippet>Test Files: tests/unit/test_json_reader.py. Approach: Use fixture JSON files for JSONReader. Test Fixtures: tests/fixtures/sample_json/ including save_file_day1.json, item_water_clean.json, recipe_stone_knife.json. Coverage target: &gt;80% per NFR003.</snippet>
+      </doc>
+      <doc>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/tech-spec-epic-1.md</path>
+        <title>Tech Spec: Epic 1 - Core Infrastructure (Perception and Execution Layer)</title>
+        <section>Section 6 - Implementation Roadmap: Phase 2 Day 4</section>
+        <snippet>Day 4: Implement JSONReader with read_save_file() method, basic error handling, unit tests with fixture JSON. This is the planned implementation point for Story 1.3 in the roadmap.</snippet>
+      </doc>
+      <doc>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/solution-architecture.md</path>
+        <title>CDDAi Solution Architecture Document</title>
+        <section>Section 4.2 - Layer 2: Perception Layer - JSONReader Component</section>
+        <snippet>Purpose: Read and parse CDDA's JSON data files (save files, item definitions, recipes). Why It Exists: JSON provides ground truth for game state that complements (and validates) ASCII parsing. Responsibilities: Read character save file (player stats, inventory, skills), Read item definitions (stats, recipes, effects), Read game data files (monsters, mechanics), Cache frequently accessed data. Caching Strategy: Item definitions cache on first read (rarely change), Save file re-read every turn (changes frequently), Game data cache entire files (never change during session). Error Handling: File not found → Return empty dict, log warning. Invalid JSON → Raise exception with filename (data corruption).</snippet>
+      </doc>
+      <doc>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/solution-architecture.md</path>
+        <title>CDDAi Solution Architecture Document</title>
+        <section>Section 3.2 - Knowledge Base Structure</section>
+        <snippet>Knowledge base organized as files on disk (no database for MVP). Directory structure: data/knowledge_base/ with mechanics/, items/, recipes/, keybindings/, guides/ subdirectories. Why File-Based: Simplicity (no database setup), Version Control (git tracked), Human-Readable (manual updates), Fast Enough (file I/O &lt;1ms). Future V2: Replace with vector database when knowledge base exceeds ~100 files.</snippet>
+      </doc>
+      <doc>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/PRD.md</path>
+        <title>CDDAi Product Requirements Document</title>
+        <section>FR003: JSON Game State Parsing</section>
+        <snippet>System SHALL read and parse CDDA's JSON data files (save files, item definitions, recipe data, monster data) to extract structured game state information that complements ASCII visual capture.</snippet>
+      </doc>
+      <doc>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/PRD.md</path>
+        <title>CDDAi Product Requirements Document</title>
+        <section>NFR001: Reliability - System Stability</section>
+        <snippet>System MUST run for 3+ in-game days without crashes. Target: &lt;5 crashes per 100 game turns. Terminal I/O MUST remain synchronized (no missed keypresses or state updates). Recovery: Automatic retry on transient errors, graceful degradation on persistent issues. Handles CDDA crashes/restarts gracefully.</snippet>
+      </doc>
+      <doc>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/PRD.md</path>
+        <title>CDDAi Product Requirements Document</title>
+        <section>NFR002: Performance - Decision Latency</section>
+        <snippet>Knowledge retrieval MUST not exceed 1 second per query. Screen capture and parsing MUST complete within 500ms per turn. Turn-based nature eliminates real-time pressure.</snippet>
+      </doc>
+      <doc>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/PRD.md</path>
+        <title>CDDAi Product Requirements Document</title>
+        <section>NFR003: Maintainability - Code Quality</section>
+        <snippet>Clear separation between components. Well-documented code with inline comments explaining non-obvious logic. Comprehensive decision logs enable debugging. Coverage target: &gt;80% for all components.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/perception/__init__.py</path>
+        <kind>module</kind>
+        <symbol>perception package exports</symbol>
+        <lines>1-6</lines>
+        <reason>JSONReader will be added to this package alongside existing ScreenCapture. Need to update __all__ exports to include JSONReader after implementation.</reason>
+      </artifact>
+      <artifact>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/perception/screen_capture.py</path>
+        <kind>class</kind>
+        <symbol>ScreenCapture</symbol>
+        <lines>19-104</lines>
+        <reason>Existing perception layer component providing ASCII screen capture. JSONReader follows similar patterns: logger setup (line 12), dependency injection via __init__ (line 22-23), error handling with logging, graceful degradation. Reference for consistent coding style.</reason>
+      </artifact>
+      <artifact>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/execution/terminal_controller.py</path>
+        <kind>class</kind>
+        <symbol>TerminalController</symbol>
+        <lines>20-92</lines>
+        <reason>Layer 1 component that JSONReader is independent from (no direct dependency). Shows project patterns: Path validation in __init__ (lines 24-28), logging at INFO/WARNING/DEBUG levels, error handling with specific exception types (FileNotFoundError, PermissionError, RuntimeError).</reason>
+      </artifact>
+      <artifact>
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/tests/unit/test_screen_capture.py</path>
+        <kind>test</kind>
+        <symbol>ScreenCapture unit tests</symbol>
+        <lines>N/A</lines>
+        <reason>Existing test file structure for perception layer. JSONReader tests (test_json_reader.py) should follow similar structure: pytest framework, fixture-based testing, coverage for success and error paths.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <python>
+        <stdlib>
+          <package name="json" purpose="Parse CDDA JSON data files" />
+          <package name="logging" purpose="Structured logging (logger = logging.getLogger(__name__))" />
+          <package name="pathlib" purpose="Path type for cdda_data_path parameter and file operations" />
+        </stdlib>
+        <external>
+          <package name="pytest" version="7.4.3" purpose="Testing framework for unit tests" />
+        </external>
+      </python>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="architecture">JSONReader belongs to Layer 2 (Perception Layer) in src/cddai/perception/ package. It operates independently of Layer 1 (TerminalController) and provides data to Layer 3 (Knowledge) and Layer 4 (Decision).</constraint>
+    <constraint type="pattern">Use dependency injection: __init__ accepts cdda_data_path parameter (not hardcoded path). Follows existing pattern from ScreenCapture (accepts terminal_controller) and TerminalController (accepts cdda_path).</constraint>
+    <constraint type="logging">Use Python logging module with logger = logging.getLogger(__name__). Log at DEBUG for successful operations, WARNING for missing files (non-critical), ERROR for corrupted JSON (critical). Follow existing pattern from screen_capture.py lines 12, 44, 46.</constraint>
+    <constraint type="error_handling">Missing save file: return empty dict, log WARNING (graceful degradation). Corrupted JSON: raise ValueError with filename context (fail fast on data corruption). Missing item/recipe: return None, log DEBUG. Follows NFR001 reliability requirements.</constraint>
+    <constraint type="caching">Cache static data (item definitions, recipes) using dict cache. Never cache dynamic data (save files, must re-read every call). Cache key format: f"item_{item_id}" and f"recipe_{recipe_id}". Explained in tech-spec Section 4.4.</constraint>
+    <constraint type="json_structure">Handle CDDA JSON format quirk: files can be list [{...}, {...}] or single object {...}. Normalize to list before processing. See tech-spec Section 4.4 line 738-742 for pattern.</constraint>
+    <constraint type="recipe_matching">Recipes match by "result" field (output item_id), NOT "id" field. This is CDDA-specific format. Documented in story Dev Notes line 57 and tech-spec Section 4.4 line 769.</constraint>
+    <constraint type="testing">Tests in tests/unit/test_json_reader.py. Use fixture JSON files in tests/fixtures/sample_json/. Target &gt;80% code coverage per NFR003. Follow pytest structure from existing test_screen_capture.py.</constraint>
+    <constraint type="performance">File I/O should complete within Knowledge retrieval budget (1 second per NFR002). Use caching to minimize disk reads. Typical JSON file parse: &lt;10ms per tech-spec Section 4.4 line 139.</constraint>
+    <constraint type="typing">Use type hints throughout: cdda_data_path: Path, return types Dict[str, Any] or Optional[Dict[str, Any]]. Enables mypy checking and beginner clarity per tech-spec Section 6.6.</constraint>
+  </constraints>
+  <interfaces>
+    <interface>
+      <name>TerminalController</name>
+      <kind>class</kind>
+      <signature>__init__(cdda_path: Path | str)</signature>
+      <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/execution/terminal_controller.py</path>
+      <note>Layer 1 component. JSONReader does NOT depend on TerminalController (operates independently on disk files). Included as reference for Path validation pattern (lines 24-28).</note>
+    </interface>
+    <interface>
+      <name>ScreenCapture</name>
+      <kind>class</kind>
+      <signature>__init__(terminal_controller: TerminalController)</signature>
+      <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/perception/screen_capture.py</path>
+      <note>Layer 2 sibling component. JSONReader coexists in same package. Both provide data to StateComposer (Story 1.4). No direct dependency between ScreenCapture and JSONReader.</note>
+    </interface>
+    <interface>
+      <name>StateComposer (Story 1.4 - Future)</name>
+      <kind>class</kind>
+      <signature>compose_state(ascii_data: Dict[str, Any], json_data: Dict[str, Any], turn_number: int) -> GameState</signature>
+      <path>To be implemented in Story 1.4</path>
+      <note>JSONReader's read_save_file() output will be consumed by StateComposer.compose_state() as json_data parameter. Must return dict with keys: health, thirst, hunger, fatigue, morale, inventory, skills, world_time. See tech-spec Section 4.5 lines 805-810.</note>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>Testing framework: pytest 7.4.3. Test structure: Fixture-based with sample JSON files in tests/fixtures/sample_json/. Coverage target: &gt;80% per NFR003 using tools/run_coverage.py (reused from Story 1.1). Test organization: Unit tests in tests/unit/test_json_reader.py testing component logic in isolation. Pattern: Follow existing test_screen_capture.py structure with clear test function names (test_{method}_{scenario}), comprehensive fixtures, both success and error path coverage. Type hints in tests for clarity. Mocking: Use pytest fixtures for sample data, no need to mock file I/O (use real fixture files).</standards>
+    <locations>
+      <location>tests/unit/test_json_reader.py</location>
+      <location>tests/fixtures/sample_json/save_file_day1.json</location>
+      <location>tests/fixtures/sample_json/item_water_clean.json</location>
+      <location>tests/fixtures/sample_json/recipe_stone_knife.json</location>
+      <location>tests/fixtures/sample_json/corrupted.json</location>
+    </locations>
+    <ideas>
+      <idea acs="AC1">Test JSONReader.__init__() accepts Path object for cdda_data_path, initializes self.cache as empty dict, sets self.data_path correctly</idea>
+      <idea acs="AC2">Test read_save_file() success path: reads fixture save file, extracts all required fields (health, thirst, hunger, fatigue, morale, inventory, skills, world_time), returns dict with correct structure</idea>
+      <idea acs="AC3">Test read_save_file() with missing save file: returns empty dict, logs WARNING message, does not crash or raise exception</idea>
+      <idea acs="AC4">Test read_save_file() with corrupted JSON: raises ValueError with filename in message, logs ERROR, provides actionable error context</idea>
+      <idea acs="AC5">Test get_item_definition() cache miss: searches item JSON files, finds item by id match, caches result with key f"item_{item_id}", returns item dict</idea>
+      <idea acs="AC5">Test get_item_definition() cache hit: second call for same item_id returns cached result without file I/O (verify cache access, not file read)</idea>
+      <idea acs="AC6">Test get_recipe() cache miss and hit: similar to item tests but for recipes, verify cache key f"recipe_{recipe_id}"</idea>
+      <idea acs="AC7">Test caching strategy: verify save file never cached (read_save_file called twice returns potentially different data), items and recipes cached (same result on subsequent calls)</idea>
+      <idea acs="AC8">Test CDDA JSON format handling: create fixture with list structure [{}, {}] and fixture with single object {}, verify both parsed correctly by get_item_definition()</idea>
+      <idea acs="AC10">Test get_recipe() matches by "result" field not "id" field: fixture recipe with result="stone_knife" but id="recipe_stone_knife_v2" should match get_recipe("stone_knife")</idea>
+      <idea acs="AC9">Run coverage: pytest --cov=src/cddai/perception/json_reader --cov-report=term, verify &gt;80% coverage before story completion</idea>
+    </ideas>
+  </tests>
+</story-context>
