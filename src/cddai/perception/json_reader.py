@@ -34,24 +34,29 @@ class JSONReader:
         else:
             self.cdda_data_path = Path(cdda_data_path)
         self.cache: Dict[str, Any] = {}
+        self._save_warning_emitted = False
 
     def read_save_file(self, character_name: str = "default") -> Dict[str, Any]:
         """Read current character save file and extract key stats."""
         save_path = self._resolve_save_path(character_name)
 
         if save_path is None:
-            logger.warning(
-                "Save file not found for character '%s' under %s",
-                character_name,
-                self.cdda_data_path / "save",
-            )
+            if not self._save_warning_emitted:
+                logger.debug(
+                    "Save file not found for character '%s' under %s",
+                    character_name,
+                    self.cdda_data_path / "save",
+                )
+                self._save_warning_emitted = True
             return {}
 
         try:
             with save_path.open("r", encoding="utf-8") as handle:
                 data = json.load(handle)
         except FileNotFoundError:
-            logger.warning("Save file not found during read: %s", save_path)
+            if not self._save_warning_emitted:
+                logger.debug("Save file not found during read: %s", save_path)
+                self._save_warning_emitted = True
             return {}
         except json.JSONDecodeError as exc:
             raise ValueError(f"Corrupted save file: {save_path}") from exc

@@ -592,6 +592,26 @@ class AIInterface:
         self.timeout_seconds = timeout_seconds
         self.max_retries = max_retries
 
+    # Decision Modes:
+    # The AIInterface supports three decision input modes:
+    #
+    # 1. API Mode (default): Calls Claude Code CLI via subprocess
+    #    - Use case: Production autonomous agent
+    #    - Cost: Claude API tokens ($20-50 for extended test runs)
+    #
+    # 2. Guided Mode: Interactive console input
+    #    - Use case: Development/debugging
+    #    - Enable: Pass guided_mode=True to __init__()
+    #    - Implementation: _call_claude_interactive() prompts user for JSON decisions
+    #
+    # 3. File-Based Mode: Communication via /tmp files (added in Story 2.6)
+    #    - Use case: Leverage Claude Code subscription for testing (zero API cost)
+    #    - Enable: Pass file_based_mode=True to __init__()
+    #    - Implementation: _call_claude_file_based() writes prompt to /tmp/cdda_prompt.txt,
+    #                      reads decision from /tmp/cdda_decision.json
+    #    - Timeout: 300 seconds (allows human Claude Code operator to analyze and respond)
+    #    - Benefits: Zero API costs, strategic AI decisions, works within Bash tool capabilities
+
     def query_claude(
         self,
         state: GameState,
@@ -1363,3 +1383,13 @@ Epic 2 is complete when:
 **Document Version:** 1.0
 **Status:** Ready for Implementation
 **Next:** Begin Phase 3, Day 7 (Knowledge Base Setup)
+
+---
+
+## Post-Review Follow-ups
+
+**From Story 2.5 Review (2025-10-12)**:
+- **[Low Priority]** Run black formatter on decision_engine.py (Story 2.5, Finding L1)
+- **[Low Priority]** Add py.typed marker for mypy type checking (project-wide improvement, all Epic 2 modules)
+- **[Low Priority]** Consider log rotation for production deployment (Story 2.5, DecisionLogger enhancement)
+- **[Medium Priority]** Add integration test for disk-full scenario (Story 2.5, resilience testing)

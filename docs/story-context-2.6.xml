@@ -1,0 +1,194 @@
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>6</storyId>
+    <title>3-Day Survival Scenario Testing and Refinement</title>
+    <status>Draft</status>
+    <generatedAt>2025-10-12</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/rek/MAIN/1. Projects/CDDAi/docs/stories/story-2.6.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>system developer</asA>
+    <iWant>test and refine AI decision-making for 3-day survival</iWant>
+    <soThat>the MVP meets 80%+ success rate target</soThat>
+    <tasks>
+- Task 1: Set up testing infrastructure and baseline validation (AC #1, #6)
+- Task 2: Execute initial test batch (10 attempts) (AC #1, #2)
+- Task 3: Failure analysis and root cause identification (AC #3)
+- Task 4: Knowledge base refinement (AC #4)
+- Task 5: Prompt engineering refinement (AC #5)
+- Task 6: Iterative testing and validation (AC #2, #6)
+- Task 7: Demo recording and documentation (AC #7, #8)
+- Task 8: Final validation and story completion (AC #1-8)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+1. Test Execution: Runs 10+ test attempts of 3-day survival from shelter start
+2. Success Rate: ≥80% success rate (8+ successful runs out of 10)
+3. Failure Analysis: Document failure modes (starvation, zombie attack, crafting errors, etc.) with root cause analysis
+4. Knowledge Refinement: Update knowledge base based on failure patterns (iterative improvement)
+5. Prompt Refinement: Adjust Claude prompts based on decision quality issues identified in logs
+6. Performance Validation: Average decision latency &lt;5 seconds, system stability (no crashes during test runs)
+7. Demo Recording: Record 1 complete successful 3-day run with decision logs for portfolio demonstration
+8. Documentation: Write analysis of AI strategy and decision patterns, including lessons learned
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/tech-spec-epic-2.md</path>
+        <title>Tech Spec: Epic 2 - Agent Intelligence</title>
+        <section>Section 6: Implementation Roadmap, Phase 5: Demo Runs (Days 15-21)</section>
+        <snippet>Multiple 3-day survival attempts (aim for 80% success rate), refine knowledge files based on failures, improve prompt engineering, record successful run, generate narration script</snippet>
+      </doc>
+      <doc>
+        <path>docs/tech-spec-epic-2.md</path>
+        <title>Tech Spec: Epic 2 - Agent Intelligence</title>
+        <section>Section 5: Testing Strategy</section>
+        <snippet>Unit testing approach for KnowledgeBase, ContextAnalyzer, AIInterface, DecisionEngine, GoalManager with mocks and fixtures. Integration testing for decision loop with 10+ turn sessions.</snippet>
+      </doc>
+      <doc>
+        <path>docs/epic-stories.md</path>
+        <title>CDDAi - Epic Breakdown</title>
+        <section>Story 2.6: 3-Day Survival Scenario Testing and Refinement (lines 418-446)</section>
+        <snippet>Run 10+ test attempts, ≥80% success rate, failure analysis (starvation/dehydration/combat/crafting), knowledge refinement, prompt refinement, performance validation, demo recording, strategy documentation. Estimated 3-5 days iterative testing.</snippet>
+      </doc>
+      <doc>
+        <path>docs/PRD.md</path>
+        <title>Product Requirements Document - CDDAi</title>
+        <section>NFR002: AI Decision Latency</section>
+        <snippet>Average decision latency &lt;5 seconds per turn for acceptable UX in turn-based gameplay</snippet>
+      </doc>
+      <doc>
+        <path>docs/solution-architecture.md</path>
+        <title>CDDAi Solution Architecture Document</title>
+        <section>Section 2: Architecture Overview - Monolithic Layered Architecture</section>
+        <snippet>5-layer architecture: CLI (Layer 5), Decision (Layer 4), Knowledge (Layer 3), Perception (Layer 2), Execution (Layer 1). Story 2.6 validates end-to-end integration of all layers.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/cddai/decision/decision_engine.py</path>
+        <kind>class</kind>
+        <symbol>DecisionEngine</symbol>
+        <lines>26+</lines>
+        <reason>Main orchestrator for autonomous gameplay sessions. Story 2.6 runs multiple sessions via run_session() method to test survival scenarios.</reason>
+      </artifact>
+      <artifact>
+        <path>src/cddai/logging/decision_logger.py</path>
+        <kind>class</kind>
+        <symbol>DecisionLogger</symbol>
+        <lines>16+</lines>
+        <reason>Logs all decisions in JSONL format. Story 2.6 analyzes these logs to identify failure patterns and decision quality issues (AC #3, #5).</reason>
+      </artifact>
+      <artifact>
+        <path>src/cddai/decision/goal_manager.py</path>
+        <kind>class</kind>
+        <symbol>GoalManager</symbol>
+        <lines>13+</lines>
+        <reason>Tracks "survive 3 days" goal completion. Used to determine success/failure for each test attempt (AC #2).</reason>
+      </artifact>
+      <artifact>
+        <path>src/cddai/knowledge/knowledge_base.py</path>
+        <kind>class</kind>
+        <symbol>KnowledgeBase</symbol>
+        <lines>1+</lines>
+        <reason>Loads game knowledge from data/knowledge_base/. Story 2.6 iteratively refines knowledge files based on failure analysis (AC #4).</reason>
+      </artifact>
+      <artifact>
+        <path>src/cddai/decision/ai_interface.py</path>
+        <kind>class</kind>
+        <symbol>AIInterface</symbol>
+        <lines>1+</lines>
+        <reason>Interfaces with Claude Code CLI, builds prompts. Story 2.6 may refine prompt engineering in _build_prompt() method (AC #5).</reason>
+      </artifact>
+      <artifact>
+        <path>data/knowledge_base/</path>
+        <kind>directory</kind>
+        <symbol>knowledge_base</symbol>
+        <lines>n/a</lines>
+        <reason>Contains mechanics/, items/, recipes/, guides/, keybindings/ subdirectories. Story 2.6 updates these files based on test failure analysis (AC #4). CHANGELOG.md tracks refinements.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <python>
+        <runtime>
+          <package name="pexpect" version="4.9.0"/>
+          <package name="click" version="8.1.7"/>
+        </runtime>
+        <dev>
+          <package name="pytest" version=">=7.4.3"/>
+          <package name="mypy" version=">=1.7.1"/>
+          <package name="black" version=">=23.12.1"/>
+          <package name="pytest-cov" version=">=4.0"/>
+        </dev>
+      </python>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Testing approach: System testing (black-box end-to-end validation), not unit/integration testing. Run autonomous sessions, measure outcomes, analyze logs.</constraint>
+    <constraint>Iterative refinement workflow: Test → Analyze → Refine → Validate → Repeat until 80%+ success rate achieved.</constraint>
+    <constraint>No new components created. Story orchestrates existing Layer 2-4 components for validation.</constraint>
+    <constraint>Decision logs in JSONL format (logs/session_*.jsonl) are primary debugging artifact for failure analysis.</constraint>
+    <constraint>Performance requirement: Average decision latency &lt;5 seconds per turn (NFR002 from PRD).</constraint>
+    <constraint>Knowledge base refinement scope: mechanics/, items/, recipes/, guides/, keybindings/ in data/knowledge_base/. Track changes in CHANGELOG.md.</constraint>
+    <constraint>Test execution environment: CDDA launched in reproducible "shelter start" scenario with clean game state initialization per attempt.</constraint>
+    <constraint>Success metrics: Primary = 80%+ survival rate, Secondary = &lt;5s decision latency, Tertiary = zero crashes.</constraint>
+  </constraints>
+  <interfaces>
+    <interface>
+      <name>DecisionEngine.run_session</name>
+      <kind>method</kind>
+      <signature>run_session(goal: str, max_turns: int = 1000) -> None</signature>
+      <path>src/cddai/decision/decision_engine.py</path>
+      <reason>Main entry point for autonomous gameplay sessions. Story 2.6 calls this 10+ times with goal="survive 3 days".</reason>
+    </interface>
+    <interface>
+      <name>DecisionLogger session files</name>
+      <kind>data</kind>
+      <signature>logs/session_YYYYMMDD_HHMMSS.jsonl</signature>
+      <path>logs/</path>
+      <reason>JSONL log files containing turn-by-turn decisions, state snapshots, reasoning, and actions. Story 2.6 parses these for failure analysis.</reason>
+    </interface>
+    <interface>
+      <name>GoalManager.is_complete</name>
+      <kind>method</kind>
+      <signature>is_complete(state: GameState) -> bool</signature>
+      <path>src/cddai/decision/goal_manager.py</path>
+      <reason>Returns True when "survive 3 days" goal achieved (3*24*60 minutes elapsed). Used to detect test success.</reason>
+    </interface>
+    <interface>
+      <name>KnowledgeBase knowledge files</name>
+      <kind>data</kind>
+      <signature>data/knowledge_base/{mechanics,items,recipes,guides,keybindings}/*.{json,md}</signature>
+      <path>data/knowledge_base/</path>
+      <reason>Knowledge files loaded by KnowledgeBase. Story 2.6 updates these based on failure patterns (AC #4).</reason>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>
+Story 2.6 is a system testing story, not a unit/integration testing story. Testing approach: Run autonomous gameplay sessions end-to-end, collect decision logs, analyze outcomes. Framework: pytest for test harness scripts (if needed), manual execution for gameplay sessions. Decision logs (JSONL format) are the primary validation artifact. No new automated tests required - story validates existing test suite still passes (regression testing). Success measured empirically: 80%+ survival rate over 10+ attempts.
+    </standards>
+    <locations>
+tests/unit/ - Existing unit tests (verify regression: all pass)
+tests/integration/ - Existing integration tests (verify regression: all pass)
+logs/ - Session logs for manual analysis (new test artifacts)
+logs/test_summary_*.md - Test batch summaries (new documentation)
+docs/examples/ - Demo recording artifacts (new deliverables)
+    </locations>
+    <ideas>
+      <idea ac="1,2">Create test harness script to run 10+ autonomous sessions with goal="survive 3 days", record success/failure outcomes, measure decision latency.</idea>
+      <idea ac="3">Develop log analysis script to parse JSONL session logs, categorize failure modes (starvation/dehydration/combat/crafting/other), extract decision patterns leading to failure.</idea>
+      <idea ac="4">After failure analysis, update knowledge base files (mechanics/, items/, recipes/, guides/), then re-run test batch to measure improvement.</idea>
+      <idea ac="5">Review AIInterface._build_prompt() and adjust prompt structure based on decision quality issues identified in logs.</idea>
+      <idea ac="6">Measure and log decision latency per turn, verify avg &lt;5s. Monitor for crashes during test runs, ensure system stability.</idea>
+      <idea ac="7">Select best successful run from logs, preserve session_*.jsonl file, create narrative analysis document.</idea>
+      <idea ac="8">Document AI strategies observed (resource prioritization, threat avoidance, crafting decisions), extract lessons learned for future improvements.</idea>
+      <idea ac="regression">Run full regression suite (pytest tests/) before and after story completion to ensure no existing functionality broken.</idea>
+    </ideas>
+  </tests>
+</story-context>

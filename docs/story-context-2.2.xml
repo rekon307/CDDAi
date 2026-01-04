@@ -1,0 +1,161 @@
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>2</storyId>
+    <title>Context-Aware Knowledge Retrieval</title>
+    <status>Ready</status>
+    <generatedAt>2025-10-12</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/rek/MAIN/1. Projects/CDDAi/docs/stories/story-2.2.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>system developer</asA>
+    <iWant>load relevant knowledge subset based on current game situation</iWant>
+    <soThat>Claude's context window contains appropriate information for decision-making</soThat>
+    <tasks>
+      - Task 1: Implement ContextAnalyzer Class (AC: #1, #2, #3, #9, #10) - 11 subtasks
+      - Task 2: Implement KnowledgeBase Class (AC: #4, #5, #6, #7, #8) - 12 subtasks
+      - Task 3: Create Unit Tests for ContextAnalyzer (AC: #10) - 7 subtasks
+      - Task 4: Create Unit Tests for KnowledgeBase (AC: #10) - 7 subtasks
+      - Task 5: Integration Testing and Performance Validation (AC: #8) - 5 subtasks
+      - Task 6: Module Initialization and Documentation (AC: #6) - 5 subtasks
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">ContextAnalyzer analyzes GameState and determines context categories: crafting, combat, exploration, or resource_management</criterion>
+    <criterion id="AC2">ContextAnalyzer assigns urgency scores (0-10) for different knowledge needs based on game state (health, thirst, hunger, threats, items, time)</criterion>
+    <criterion id="AC3">ContextAnalyzer returns prioritized list of tags ordered by urgency: CRITICAL (8-10), IMPORTANT (5-7), USEFUL (2-4)</criterion>
+    <criterion id="AC4">KnowledgeBase.load_knowledge() loads all knowledge files matching given tags from Story 2.1 knowledge base</criterion>
+    <criterion id="AC5">KnowledgeBase always includes baseline knowledge (keybindings/cdda_controls.json + guides/basic_survival.md) in every retrieval</criterion>
+    <criterion id="AC6">KnowledgeBase caches formatted knowledge by tag combination for performance (avoid re-reading files)</criterion>
+    <criterion id="AC7">Knowledge retrieval respects Claude's ~200K token context limit (limit to ~8 tags max, ~40K tokens of knowledge)</criterion>
+    <criterion id="AC8">Performance requirement: Complete retrieval within 1 second (per NFR002)</criterion>
+    <criterion id="AC9">Fallback behavior: If context unclear or urgency scores all low, load general early-game survival knowledge</criterion>
+    <criterion id="AC10">Unit tests: 5+ test scenarios with different game states verify correct tags and knowledge loaded</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/tech-spec-epic-2.md</path>
+        <title>Tech Spec: Epic 2 - Agent Intelligence</title>
+        <section>Section 4.1 (lines 218-433)</section>
+        <snippet>KnowledgeBase class implementation specification with load_knowledge(), _load_baseline_knowledge(), _load_knowledge_for_tag(), _format_json_knowledge(), get_keybinding() methods. Tag-to-file mapping dictionary, caching strategy, error handling for missing files.</snippet>
+      </doc>
+      <doc>
+        <path>docs/tech-spec-epic-2.md</path>
+        <title>Tech Spec: Epic 2 - Agent Intelligence</title>
+        <section>Section 4.2 (lines 436-560)</section>
+        <snippet>ContextAnalyzer class implementation specification with analyze_situation(GameState) → List[str], _assess_urgency(GameState) → Dict[str, int]. Urgency scoring: CRITICAL (8-10), IMPORTANT (5-7), USEFUL (2-4). Multi-factor assessment: health, thirst, hunger, threats, items, time.</snippet>
+      </doc>
+      <doc>
+        <path>docs/tech-spec-epic-2.md</path>
+        <title>Tech Spec: Epic 2 - Agent Intelligence</title>
+        <section>Section 3.1 (lines 124-185)</section>
+        <snippet>Knowledge file formats: JSON format with topic/tags/summary/details structure. Markdown survival guides. Keybindings database format.</snippet>
+      </doc>
+      <doc>
+        <path>docs/PRD.md</path>
+        <title>CDDAi Product Requirements Document</title>
+        <section>NFR002 (lines 199-203)</section>
+        <snippet>Performance - Decision Latency: AI decision latency MUST be &lt;5 seconds per turn. Knowledge retrieval MUST not exceed 1 second per query. Turn-based nature eliminates real-time pressure.</snippet>
+      </doc>
+      <doc>
+        <path>docs/solution-architecture.md</path>
+        <title>CDDAi Solution Architecture</title>
+        <section>Section 2.2 Layer 3 (lines 84-90)</section>
+        <snippet>Layer 3: Knowledge Layer (Memory) - KnowledgeBase for storage and retrieval, ContextAnalyzer for situation assessment. Part of 5-layer monolithic architecture.</snippet>
+      </doc>
+      <doc>
+        <path>docs/stories/story-2.1.md</path>
+        <title>Story 2.1: Knowledge Base Creation</title>
+        <section>Dev Notes - Project Structure</section>
+        <snippet>Knowledge base directory structure: data/knowledge_base/{mechanics/, keybindings/, items/, recipes/, guides/}. All JSON files follow tech spec Section 3.1 schema. VALIDATION_REPORT.md confirms 8/10 test questions passed.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <file>
+        <path>src/cddai/models/game_state.py</path>
+        <kind>dataclass</kind>
+        <symbol>GameState</symbol>
+        <lines>10-28</lines>
+        <reason>Required input parameter for ContextAnalyzer.analyze_situation(). Contains health, thirst, hunger, fatigue, morale, location, visible_items, visible_threats fields needed for urgency assessment.</reason>
+      </file>
+      <file>
+        <path>data/knowledge_base/</path>
+        <kind>directory</kind>
+        <symbol>knowledge_base</symbol>
+        <lines>N/A</lines>
+        <reason>Contains all knowledge files created in Story 2.1 that KnowledgeBase will load: mechanics/, keybindings/, items/, recipes/, guides/ subdirectories with JSON and markdown files.</reason>
+      </file>
+    </code>
+    <dependencies>
+      <python>
+        <package name="pexpect" version="4.9.0"/>
+        <package name="pytest" version=">=7.4.3" dev="true"/>
+        <package name="mypy" version=">=1.7.1" dev="true"/>
+        <package name="black" version=">=23.12.1" dev="true"/>
+        <package name="pytest-cov" version=">=4.0" dev="true"/>
+      </python>
+      <runtime>
+        <requirement>Python 3.10+</requirement>
+        <requirement>pathlib (stdlib)</requirement>
+        <requirement>json (stdlib)</requirement>
+        <requirement>logging (stdlib)</requirement>
+        <requirement>typing (stdlib)</requirement>
+      </runtime>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    - **Layer 3 Architecture**: Both ContextAnalyzer and KnowledgeBase belong to Layer 3 (Knowledge Layer) and must not depend on higher layers (Decision or CLI).
+    - **Design Pattern - Rule-Based Context Analysis**: Use simple urgency scoring (8-10 CRITICAL, 5-7 IMPORTANT, 2-4 USEFUL) suitable for MVP. Defer semantic search/vector DB to V2.
+    - **Design Pattern - Tag-Based Retrieval**: Map urgency to knowledge tags, load matching files. Use tag-to-file dictionary mapping per tech spec lines 342-351.
+    - **Design Pattern - Caching Strategy**: Cache formatted knowledge by tag combination (cache_key = "|".join(sorted(tags))) to avoid re-reading files.
+    - **Design Pattern - Baseline Knowledge**: Always include keybindings/cdda_controls.json + guides/basic_survival.md in every retrieval.
+    - **Performance Constraint**: Knowledge retrieval must complete within 1 second (NFR002). Target ~40K tokens max, ~8 tags max per AC#7.
+    - **Error Handling**: Missing knowledge files → log warning, continue gracefully. Invalid JSON → log error, skip file, use fallback.
+    - **Testing Requirement**: pytest for unit tests, pytest-mock for mocking file I/O, pytest fixtures for GameState test data. Minimum 7 test cases per component.
+    - **Code Quality**: Follow PEP 8 conventions (lowercase package names with underscores). Use type hints per pyproject.toml mypy configuration.
+    - **Package Structure**: Create new src/cddai/knowledge/ package. Add __init__.py with exports. Update src/cddai/__init__.py to include knowledge package.
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>GameState</name>
+      <kind>dataclass</kind>
+      <signature>@dataclass(slots=True) class GameState with fields: health (int|None), thirst (str|None), hunger (str|None), fatigue (str|None), morale (int|None), location (str|None), visible_items (List[str]), visible_threats (List[str]), inventory (List[Dict]), skills (Dict[str, int]), world_time (int), turn_number (int), timestamp (datetime), consistency_score (float)</signature>
+      <path>src/cddai/models/game_state.py</path>
+      <reason>Input to ContextAnalyzer.analyze_situation() method. Must read these fields for urgency assessment.</reason>
+    </interface>
+    <interface>
+      <name>pathlib.Path</name>
+      <kind>stdlib class</kind>
+      <signature>Path object for file system operations</signature>
+      <path>stdlib</path>
+      <reason>KnowledgeBase.__init__(knowledge_path: Path) takes Path parameter. Use for all file operations (exists(), read_text(), open()).</reason>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>
+      Testing framework: pytest (configured in pyproject.toml lines 40-48). Unit tests: Mock external dependencies (file I/O with pytest-mock, GameState with pytest fixtures). Integration tests: Use real knowledge base files from Story 2.1. Performance validation: Assert &lt;1 second retrieval time. Test file naming: test_*.py in tests/unit/ and tests/integration/. Markers: Use @pytest.mark.integration for tests requiring real knowledge files.
+    </standards>
+    <locations>
+      - tests/unit/test_context_analyzer.py (new file for Story 2.2)
+      - tests/unit/test_knowledge_base.py (new file for Story 2.2)
+      - tests/integration/ (potential integration tests)
+      - Existing: tests/unit/test_config.py, tests/integration/test_cdda_integration.py
+    </locations>
+    <ideas>
+      <idea ac="AC1,AC2,AC3">ContextAnalyzer urgency scoring: Test critical thirst (Dehydrated) returns thirst_mechanics, water_sources in top 3 tags. Test critical health (health &lt; 30) returns combat_tactics, healing. Test visible threats returns combat_tactics with CRITICAL (8-10) urgency.</idea>
+      <idea ac="AC3,AC10">ContextAnalyzer tag prioritization: Test multiple urgencies (thirsty + hungry + low health) returns correctly ordered tags (CRITICAL first, then IMPORTANT, then USEFUL). Test tag limit enforcement (~8 tags max).</idea>
+      <idea ac="AC4,AC5">KnowledgeBase baseline: Test that keybindings/cdda_controls.json and guides/basic_survival.md are always included in every load_knowledge() call regardless of tags provided.</idea>
+      <idea ac="AC6">KnowledgeBase caching: Test that second load_knowledge() call with same tags uses cache (mock file I/O to verify no re-read). Test cache key generation with different tag orders produces same cache hit.</idea>
+      <idea ac="AC8">Performance validation: Integration test measuring actual retrieval time with 5-8 tags. Assert completion within 1 second per NFR002. Test with various tag combinations to ensure worst-case performance.</idea>
+      <idea ac="AC9">Fallback behavior: Test empty tags list → returns baseline knowledge. Test all urgency scores below USEFUL threshold → returns minimal general survival knowledge.</idea>
+      <idea ac="AC10">Edge cases: Test GameState with None values (health=None, thirst=None). Test zero health. Test missing knowledge files (graceful degradation). Test invalid JSON (log error, skip file).</idea>
+    </ideas>
+  </tests>
+</story-context>

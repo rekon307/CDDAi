@@ -1,0 +1,27 @@
+{
+  "topic": "hunger_system",
+  "tags": ["mechanics", "survival", "nutrition"],
+  "summary": "Hunger accumulates every 90 minutes; malnutrition reduces stats and healing.",
+  "details": {
+    "level_progression": [
+      {"level": "Engorged", "calorie_state": ">250%", "effects": ["Slower movement", "Risk of vomiting"], "recommendation": "Stop eating; wait for digestion"},
+      {"level": "Full", "calorie_state": "120-250%", "effects": ["Normal"], "recommendation": "Ideal before long trips"},
+      {"level": "Satisfied", "calorie_state": "80-120%", "effects": ["Normal"], "recommendation": "Maintain with regular meals"},
+      {"level": "Hungry", "calorie_state": "60-80%", "effects": ["Minor focus loss"], "recommendation": "Eat calorie dense food soon"},
+      {"level": "Very Hungry", "calorie_state": "40-60%", "effects": ["-10% strength", "-10% dexterity"], "recommendation": "Cook or eat preserved food"},
+      {"level": "Famished", "calorie_state": "20-40%", "effects": ["-20% strength", "-20% dexterity", "Reduced healing"], "recommendation": "Prioritize cooking or scavenging hearty meals"},
+      {"level": "Starving", "calorie_state": "<20%", "effects": ["Severe stat loss", "Health damage"], "recommendation": "Emergency: consume any safe food"}
+    ],
+    "food_categories": [
+      {"category": "Preserved", "examples": ["Canned beans", "Jerky", "MREs"], "use_case": "Long shelf life, emergency reserves"},
+      {"category": "Fresh", "examples": ["Wild vegetables", "Berries", "Meat"], "use_case": "Cook quickly before spoiling"},
+      {"category": "Carbohydrate", "examples": ["Crackers", "Bread", "Pasta"], "use_case": "Quick stamina recovery"},
+      {"category": "Protein", "examples": ["Meat", "Fish", "Peanut butter"], "use_case": "Supports healing and muscle"}
+    ],
+    "nutrition_tips": [
+      "Cook meat to remove parasites and boost calories.",
+      "Carry multivitamins to avoid vitamin deficiency penalties.",
+      "Rotate food stockpiles to eat items before they rot." 
+    ]
+  }
+}

@@ -1,0 +1,211 @@
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>1</storyId>
+    <title>Knowledge Base Creation</title>
+    <status>Draft</status>
+    <generatedAt>2025-10-12</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/rek/MAIN/1. Projects/CDDAi/docs/stories/story-2.1.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>system developer</asA>
+    <iWant>to create a file-based knowledge base with CDDA mechanics and strategies</iWant>
+    <soThat>the AI has information needed to make intelligent survival decisions</soThat>
+    <tasks>
+      - Task 1: Create Knowledge Base Directory Structure (AC: #6, #10)
+      - Task 2: Document Core Game Mechanics (AC: #1)
+      - Task 3: Create Complete Keybinding Database (AC: #2)
+      - Task 4: Build Early-Game Item Database (AC: #3)
+      - Task 5: Build Crafting Recipe Database (AC: #4)
+      - Task 6: Curate Survival Strategy Guides (AC: #5)
+      - Task 7: Knowledge Base Validation (AC: #8, #9 - CRITICAL)
+      - Task 8: Integration Preparation (AC: #10)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    1. Game mechanics documented: hunger/thirst/health/temperature/sleep/morale systems in structured JSON format
+    2. Complete keybinding mapping: 414 commands with action descriptions in JSON format (cdda_controls.json)
+    3. Item database: Essential early-game items (minimum 20 items) with properties and uses in JSON format
+    4. Recipe database: Crafting recipes for basic survival tools (stone axe, wooden spear, makeshift crowbar, stone knife, plus 6 more recipes) in JSON format
+    5. Survival guides: 2-3 curated markdown guides covering early-game priorities (shelter, food, water, tools, safety)
+    6. Organized structure: Clear folder/file organization following: data/knowledge_base/{mechanics/, keybindings/, items/, recipes/, guides/}
+    7. Format: Markdown and JSON files (no database required for MVP)
+    8. Validation test: Can answer "What do I need to craft a stone axe?" using knowledge base files
+    9. Knowledge base quality validated with 10 test questions achieving 8/10 correct answers with complete information (CRITICAL CHECKPOINT)
+    10. Documentation: README.md in knowledge_base/ explaining structure, file formats, and how to add new knowledge
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <!-- Primary architectural and requirements documentation -->
+      <doc path="docs/tech-spec-epic-2.md" title="Tech Spec: Epic 2 - Agent Intelligence">
+        Section 3.1: Knowledge File Formats - Defines JSON schema for mechanics (topic, tags, summary, details), Markdown format for survival guides, and keybindings database structure
+      </doc>
+      <doc path="docs/tech-spec-epic-2.md" title="Tech Spec: Epic 2 - Agent Intelligence">
+        Section 4.1: Component: KnowledgeBase - Implementation details for knowledge loading, caching, tag mapping, and JSON formatting. Defines expected file structure: data/knowledge_base/{mechanics/, keybindings/, items/, recipes/, guides/}
+      </doc>
+      <doc path="docs/PRD.md" title="Product Requirements Document">
+        FR005: Knowledge Base Access - System SHALL maintain file-based knowledge base containing: Game mechanics database, complete keybinding mappings (414 commands), item/recipe data, 2-3 curated survival strategy guides
+      </doc>
+      <doc path="docs/PRD.md" title="Product Requirements Document">
+        NFR005: Development Velocity - Technology choices prioritize fast implementation: file-based knowledge (no DB setup), simple tech stack, stdlib preference
+      </doc>
+      <doc path="docs/epic-stories.md" title="Epic Breakdown">
+        Story 2.1 specification (lines 257-295) - Complete story definition with acceptance criteria, validation checkpoint requirement (8/10 test questions), estimated effort 3-4 days
+      </doc>
+      <doc path="docs/solution-architecture.md" title="Solution Architecture">
+        Layer 3 (Knowledge Layer) - File-based storage pattern, tag-based retrieval system, human-readable formats for debugging
+      </doc>
+
+      <!-- Data source documentation -->
+      <doc path="docs/tech-spec-epic-2.md" title="Tech Spec: Epic 2">
+        Section 3.1: Mechanics Knowledge (JSON) - Example JSON format for thirst_system with thirst_levels, water_sources, actions
+      </doc>
+      <doc path="docs/tech-spec-epic-2.md" title="Tech Spec: Epic 2">
+        Section 3.1: Survival Guide (Markdown) - Example markdown format for early survival guide with priorities, resource gathering, keybindings
+      </doc>
+      <doc path="docs/tech-spec-epic-2.md" title="Tech Spec: Epic 2">
+        Section 3.1: Keybindings Database (JSON) - Example keybindings format with key, action, context fields for all 414 commands
+      </doc>
+
+      <!-- Testing and validation documentation -->
+      <doc path="docs/epic-stories.md" title="Epic Breakdown">
+        Validation Checkpoint (lines 282-292) - CRITICAL: 10 test questions required, 8/10 pass rate mandatory before Story 2.2. If &lt;8/10, identify knowledge gaps and update base before proceeding
+      </doc>
+      <doc path="docs/tech-spec-epic-2.md" title="Tech Spec: Epic 2">
+        Section 6: Implementation Roadmap - Phase 3, Day 7: Create knowledge base directory structure, sample knowledge files, implement KnowledgeBase class
+      </doc>
+
+      <!-- Integration guidance -->
+      <doc path="docs/tech-spec-epic-2.md" title="Tech Spec: Epic 2">
+        Section 4.2: Component: ContextAnalyzer - How knowledge files are consumed: tag-based selection, priority scoring (CRITICAL 8-10, IMPORTANT 5-7, USEFUL 2-4)
+      </doc>
+      <doc path="docs/cohesion-check-report.md" title="Cohesion Check Report">
+        FR005 Coverage - KnowledgeBase component verified at 100%, file-based storage in data/knowledge_base/, tag-based retrieval confirmed in architecture
+      </doc>
+    </docs>
+
+    <code>
+      <!-- No existing code for Story 2.1 - pure data curation task -->
+      <!-- Knowledge files will be created in data/knowledge_base/ -->
+      <!-- Future integration: src/cddai/knowledge/knowledge_base.py (Story 2.2) will consume these files -->
+    </code>
+
+    <dependencies>
+      <python>
+        <!-- Story 2.1 is data-only, no new dependencies required -->
+        <!-- Existing project dependencies from pyproject.toml/requirements.txt: -->
+        <package>pexpect 4.9.0</package>
+        <package>Python 3.11+ (stdlib: json, pathlib for JSON parsing and file operations)</package>
+        <package>pytest 7.4.3 (for validation test script)</package>
+      </python>
+      <external>
+        <!-- Data extraction sources -->
+        <source>CDDA game installation - Item definitions from ~/.local/share/cataclysm-dda/data/json/items/*.json</source>
+        <source>CDDA game installation - Recipe data from ~/.local/share/cataclysm-dda/data/json/recipes/*.json</source>
+        <source>CDDA game installation - Keybindings from in-game help menu (? key) or docs</source>
+        <source>CDDA Wiki - https://cddawiki.chezzo.com/ for mechanics documentation</source>
+        <source>Reddit r/cataclysmdda - Community survival guides and strategy posts</source>
+        <source>YouTube tutorials - High-quality tutorial transcripts (SnowDeer, Vormithrax)</source>
+      </external>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <!-- Architectural constraints from Dev Notes and Tech Spec -->
+    <constraint type="architecture">
+      Layer 3 (Knowledge Layer) - File-based storage only for MVP, no database. Files must be JSON or Markdown format for human readability and debugging ease
+    </constraint>
+    <constraint type="file-format">
+      JSON files MUST follow tech spec Section 3.1 schema: {topic, tags, summary, details}. Markdown files MUST use Github-flavored markdown with clear headings
+    </constraint>
+    <constraint type="performance">
+      Total knowledge size: Target &lt;50K tokens combined (fits in Claude's context window with room for prompts and state). File read performance: &lt;1s to load all knowledge (per NFR002)
+    </constraint>
+    <constraint type="validation">
+      MANDATORY validation checkpoint: 10 test questions, 8/10 pass rate required before proceeding to Story 2.2. Document validation results in VALIDATION_REPORT.md (per epic-stories.md lines 282-292)
+    </constraint>
+    <constraint type="scope">
+      Early-game focus: MVP targets 3-day survival, not mid/late-game content. Breadth over depth: Cover all survival systems briefly rather than exhaustive detail on one system
+    </constraint>
+    <constraint type="data-curation">
+      Actionable information only: Every knowledge entry should guide AI decisions. No lore-only content. Extract from CDDA game files, not invented data
+    </constraint>
+    <constraint type="directory-structure">
+      Required structure: data/knowledge_base/{mechanics/, keybindings/, items/, recipes/, guides/}. Must include README.md, CHANGELOG.md, VALIDATION_REPORT.md
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <!-- Interfaces that Story 2.2 (KnowledgeBase implementation) will provide -->
+    <interface name="KnowledgeBase.load_knowledge" kind="method" signature="load_knowledge(tags: List[str]) -> str" path="src/cddai/knowledge/knowledge_base.py">
+      Consumes knowledge files created in Story 2.1. Expects files in data/knowledge_base/ organized by tags. Returns formatted knowledge text for Claude prompts.
+    </interface>
+    <interface name="KnowledgeBase._load_baseline_knowledge" kind="method" signature="_load_baseline_knowledge() -> str" path="src/cddai/knowledge/knowledge_base.py">
+      Always loads keybindings/cdda_controls.json and guides/basic_survival.md as baseline knowledge in every Claude prompt.
+    </interface>
+    <interface name="KnowledgeBase.get_keybinding" kind="method" signature="get_keybinding(action: str) -> str" path="src/cddai/knowledge/knowledge_base.py">
+      Looks up keyboard key for an action from keybindings/cdda_controls.json. Returns key string (e.g., "e" for examine).
+    </interface>
+
+    <!-- JSON schema contracts -->
+    <interface name="Mechanics JSON Schema" kind="data-contract" signature="{topic, tags, summary, details}" path="data/knowledge_base/mechanics/*.json">
+      All mechanics files MUST have: topic (string), tags (array), summary (string), details (object with game-specific structure)
+    </interface>
+    <interface name="Keybindings JSON Schema" kind="data-contract" signature="{keybindings: [{key, action, context}]}" path="data/knowledge_base/keybindings/cdda_controls.json">
+      Must contain array of 414 keybinding objects, each with: key (string), action (string), context (string)
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Python pytest framework for validation testing. Test script: tests/validation/test_knowledge_quality.py must implement 10 specific test questions. Each test loads knowledge files directly from data/knowledge_base/ and verifies correct content is retrievable. Pass criteria: 8/10 tests pass with complete information (per epic-stories.md validation checkpoint). No mocking - tests validate actual knowledge file content.
+    </standards>
+
+    <locations>
+      tests/validation/test_knowledge_quality.py - Knowledge validation test script (new file for Story 2.1)
+      data/knowledge_base/VALIDATION_REPORT.md - Validation results documentation (created after running tests)
+      docs/examples/knowledge_query_example.py - Example usage for integration (demonstrates how Story 2.2 will query knowledge)
+    </locations>
+
+    <ideas>
+      <!-- Test ideas mapped to acceptance criteria -->
+      <test ac="1" id="test_mechanics_completeness">
+        Verify all 5 mechanics files exist and contain required JSON schema (topic, tags, summary, details): thirst_system.json, hunger_system.json, health_system.json, fatigue_system.json, morale_system.json
+      </test>
+      <test ac="2" id="test_keybindings_count">
+        Load keybindings/cdda_controls.json and verify it contains exactly 414 keybinding entries with valid key/action/context fields
+      </test>
+      <test ac="3" id="test_item_database_size">
+        Count items across items/water_sources.json, items/food_items.json, items/tools_basic.json - verify minimum 20 total items
+      </test>
+      <test ac="4" id="test_recipe_database">
+        Load recipes/early_game_crafting.json and verify contains 10 recipes: stone axe, wooden spear, makeshift crowbar, stone knife, plus 6 others
+      </test>
+      <test ac="5" id="test_survival_guides_exist">
+        Verify 3 markdown guides exist: guides/basic_survival.md, guides/early_game_strategy.md, guides/combat_tactics.md - check file size &gt;500 bytes each
+      </test>
+      <test ac="8,9" id="test_stone_axe_recipe_query">
+        Test question 1: "What do I need to craft a stone axe?" - Load recipes/early_game_crafting.json, find stone_axe, verify components and tools_required fields present
+      </test>
+      <test ac="8,9" id="test_crafting_menu_keybinding">
+        Test question 2: "What keypress opens the crafting menu?" - Load keybindings/cdda_controls.json, search for crafting action, verify key returned
+      </test>
+      <test ac="8,9" id="test_bleeding_wound_treatment">
+        Test question 3: "How do I treat a bleeding wound?" - Load mechanics/health_system.json, verify healing methods include bandaging/first aid
+      </test>
+      <test ac="8,9" id="test_first_24_hours_priorities">
+        Test question 4: "What should I prioritize in first 24 hours?" - Load guides/basic_survival.md, verify Day 1 priorities section exists with water/shelter/tools
+      </test>
+      <test ac="8,9" id="test_clean_water_items">
+        Test question 5: "What items provide clean water?" - Load items/water_sources.json, verify clean water sources listed
+      </test>
+      <test ac="10" id="test_readme_completeness">
+        Verify data/knowledge_base/README.md exists and contains sections: Structure, File Formats, How to Query, How to Add Knowledge, Maintenance
+      </test>
+    </ideas>
+  </tests>
+</story-context>

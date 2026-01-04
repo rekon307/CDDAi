@@ -124,6 +124,14 @@ Implement basic terminal process control using pexpect library. Spawn CDDA in a 
 
 ### Story 1.2: ASCII Screen Capture and Parsing
 
+**Status**: ✅ DONE (Infrastructure) - ⚠️ PARTIAL (ScreenParser implementation deferred to Story 2.6)
+
+**Completion Notes**:
+- Screen capture infrastructure complete and validated ✓
+- ScreenParser class created with proper interface ✓
+- ANSI parsing and field extraction incomplete - discovered during Story 2.6 validation
+- Full implementation completed as Story 2.6 Task 1.5
+
 **As a** system developer
 **I want to** capture and parse ASCII terminal output from CDDA
 **So that** the AI can see the visual game state (what the player sees)

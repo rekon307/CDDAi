@@ -24,7 +24,11 @@ classifiers = [
 
 dependencies = [
     "pexpect==4.9.0",
+    "click==8.1.7",
 ]
+
+[project.scripts]
+cddai = "cddai.cli.commands:main"
 
 [project.optional-dependencies]
 dev = [

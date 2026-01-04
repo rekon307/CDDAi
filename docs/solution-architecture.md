@@ -102,6 +102,8 @@ CDDAi uses a **layered architecture pattern** where each layer has specific resp
 ┌─────────────────────────────────────────────────────────────┐
 │  Layer 1: Execution Layer (Hands)                           │
 │  ┌────────────────────────────────────────────────────────┐ │
+│  │ SessionManager - Coordinates game session lifecycle   │ │
+│  │ MenuNavigator - Automates CDDA startup navigation     │ │
 │  │ TerminalController - Spawns/controls CDDA via pexpect │ │
 │  └────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────┘
@@ -400,6 +402,73 @@ class TerminalController:
 **Testing Strategy:**
 - Unit tests: Mock pexpect.spawn, verify method calls
 - Integration tests: Spawn actual CDDA, send keys, verify process lifecycle
+
+---
+
+**Component: MenuNavigator**
+
+**Purpose:** Automate CDDA startup menu navigation to reach gameplay state.
+
+**Why It Exists:** CDDA requires navigating through multiple menus (main menu → new game/load game → world selection → character creation/selection) before reaching gameplay. Manual navigation is time-consuming and error-prone for automated testing. MenuNavigator handles this automatically.
+
+**Responsibilities:**
+- Detect current menu screen state (main menu, world selection, character creation, gameplay)
+- Send appropriate keypresses to navigate menus
+- Provide quick-start method for rapid test execution
+- Handle menu navigation retries and timeouts
+
+**Key Methods:**
+
+```python
+class MenuNavigator:
+    """Automates CDDA startup menu navigation."""
+
+    def __init__(self, terminal_controller: TerminalController):
+        """Initialize with TerminalController for screen reading and keypress sending."""
+        self.terminal = terminal_controller
+
+    def navigate_to_gameplay(self) -> bool:
+        """Full navigation sequence from launch to gameplay.
+
+        Returns:
+            True if gameplay reached, False if navigation failed
+        """
+        # Attempts quick_start() first, falls back to manual navigation
+        # Retries up to 20 attempts with screen state detection
+
+    def quick_start(self) -> bool:
+        """Fast path using existing world/character.
+
+        Assumes world and character already exist from previous run.
+        Sequence: main menu → (Tab to Continue) → Confirm
+        """
+        # 30% faster than full navigation when world exists
+
+    def is_gameplay(self, screen: str) -> bool:
+        """Detect if current screen is gameplay (not a menu)."""
+        # Checks for gameplay indicators: player '@' symbol, status bars
+```
+
+**Dependencies:**
+- **TerminalController** (Layer 1) - For screen reading and keypress sending
+- **ScreenCapture** (Layer 2) - For menu state detection
+
+**Integration:**
+- Called by SessionManager after TerminalController spawns CDDA
+- Executes before DecisionEngine starts game loop
+- Navigation duration: ~40 seconds for full sequence, ~10 seconds for quick start
+
+**Edge Cases:**
+- World doesn't exist → Full navigation creates new world
+- Character doesn't exist → Creates random character
+- Menu navigation fails → Retries with different key sequences
+- Stuck in menu → Timeout after 20 attempts, returns False
+
+**Testing Strategy:**
+- Unit tests: Mock screen states, verify navigation logic
+- Integration tests: Real CDDA spawn, verify successful navigation to gameplay
+
+**Implementation:** `src/cddai/execution/menu_navigator.py` (added in Story 2.6)
 
 ---
 

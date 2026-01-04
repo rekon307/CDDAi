@@ -39,6 +39,8 @@ class StateComposer:
         inventory = self._as_list(json_data.get("inventory"))
         skills = self._as_dict(json_data.get("skills"))
         world_time = self._as_int(json_data.get("world_time"))
+        ui_title = ascii_data.get("ui_title")
+        ui_options = self._as_str_list(ascii_data.get("ui_options"))
 
         consistency_score = self._calculate_consistency(ascii_data, json_data)
 
@@ -49,6 +51,9 @@ class StateComposer:
             fatigue=fatigue,
             morale=morale,
             location=location,
+            ui_state=ascii_data.get("ui_state"),
+            ui_title=ui_title,
+            ui_options=ui_options,
             visible_items=visible_items,
             visible_threats=visible_threats,
             inventory=inventory,
@@ -159,3 +164,12 @@ class StateComposer:
             except ValueError:
                 return 0
         return 0
+
+    @staticmethod
+    def _as_str_list(value: Any) -> List[str]:
+        """Normalise option lists into strings."""
+        if isinstance(value, list):
+            return [str(item) for item in value if item is not None]
+        if value is None:
+            return []
+        return [str(value)]

@@ -1,0 +1,34 @@
+{
+  "topic": "fatigue_system",
+  "tags": ["mechanics", "survival", "sleep"],
+  "summary": "Fatigue builds during activity; lack of sleep tanks stats and reaction time.",
+  "details": {
+    "fatigue_stages": [
+      {"stage": "Rested", "fatigue_range": [0, 39], "effects": ["Normal"], "advice": "Ideal for combat or crafting"},
+      {"stage": "Tired", "fatigue_range": [40, 79], "effects": ["-10% speed", "Reduced focus"], "advice": "Plan for sleep soon"},
+      {"stage": "Very Tired", "fatigue_range": [80, 119], "effects": ["-20% speed", "Skill penalty"], "advice": "Sleep before tackling threats"},
+      {"stage": "Dead Tired", "fatigue_range": [120, 159], "effects": ["Severe stat penalties", "Micro-sleeps"], "advice": "Sleep immediately"},
+      {"stage": "Exhausted", "fatigue_range": [160, 200], "effects": ["Risk of collapse", "Huge stat loss"], "advice": "Emergency rest even in unsafe areas"}
+    ],
+    "sleep_requirements": {
+      "optimal_hours": 8,
+      "minimum_hours": 6,
+      "catchup_hours": ">10 when exhausted",
+      "tips": [
+        "Use ear plugs and eye mask to improve sleep quality.",
+        "Warmth between 35-40 comfort is ideal; wear blankets or use sleeping bag.",
+        "Avoid stimulants before sleep; caffeine delays fatigue recovery." 
+      ]
+    },
+    "rest_options": [
+      {"option": "Sleep in bed", "warmth_bonus": 10, "safety": "High indoors"},
+      {"option": "Sleep in vehicle", "warmth_bonus": 6, "safety": "Good with closed doors"},
+      {"option": "Nap on ground", "warmth_bonus": -5, "safety": "Low; use blankets"}
+    ],
+    "fatigue_reduction_items": [
+      {"item": "Caffeine pills", "effect": "Removes 25 fatigue temporarily", "tradeoff": "Increases fatigue gain later"},
+      {"item": "Coffee", "effect": "Removes 15 fatigue", "tradeoff": "Minor dehydration"},
+      {"item": "Energy drink", "effect": "Removes 20 fatigue", "tradeoff": "Crash after 2 hours"}
+    ]
+  }
+}

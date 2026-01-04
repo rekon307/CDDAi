@@ -1,0 +1,196 @@
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>3</storyId>
+    <title>Claude Decision Loop Integration</title>
+    <status>Draft</status>
+    <generatedAt>2025-10-12</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/rek/MAIN/1. Projects/CDDAi/docs/stories/story-2.3.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>system developer</asA>
+    <iWant>to integrate Claude API for AI decision-making</iWant>
+    <soThat>the agent can analyze game state and select appropriate actions</soThat>
+    <tasks>
+- Task 1: Implement AIInterface Class (AC: #1, #2, #3, #4, #5, #6, #13)
+- Task 2: Implement DecisionEngine Class (AC: #7, #8, #9, #10, #11, #12, #14)
+- Task 3: Add src/cddai/decision/__init__.py Module (AC: #7, #8)
+- Task 4: Performance and Error Handling Testing (AC: #9, #10)
+- Task 5: Documentation and Code Quality (AC: #1-14)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+AC1: AIInterface formats GameState into clear natural language description including all vitals (health, thirst, hunger, fatigue, morale), location, nearby items/threats, and world time
+
+AC2: AIInterface constructs prompts with four sections: GOAL (high-level objective), STATE (current game state), KNOWLEDGE (relevant knowledge from KnowledgeBase), and INSTRUCTION (action request with JSON format specification)
+
+AC3: AIInterface calls Claude Code CLI successfully via subprocess integration and handles timeout errors
+
+AC4: AIInterface parses Claude response to extract action (single keypress) and reasoning (explanation), handling both plain JSON and markdown-wrapped JSON (```json ... ```)
+
+AC5: AIInterface validates actions: confirm keypress is valid CDDA keybinding from knowledge base
+
+AC6: AIInterface implements retry logic with exponential backoff (max 3 retries) on Claude API failures or timeouts
+
+AC7: DecisionEngine orchestrates main loop: get_current_state() → analyze_context() → load_knowledge() → query_claude() → execute_action() → log_decision()
+
+AC8: DecisionEngine integrates all dependencies via dependency injection: TerminalController, StateComposer, KnowledgeBase, ContextAnalyzer, AIInterface, GoalManager, DecisionLogger
+
+AC9: Decision latency: Average <5 seconds per turn, measured from state capture to action execution (per NFR002)
+
+AC10: Error handling: Graceful handling of Claude API failures, invalid responses, timeouts, and keyboard interrupts (Ctrl+C)
+
+AC11: Real-time progress display: Print turn number, timestamp, action, reasoning, state summary, and goal progress to stdout each turn
+
+AC12: Session management: Start session, run until goal achieved or max turns, display final summary with turn count and goal status
+
+AC13: Unit tests: AIInterface prompt building, response parsing (plain JSON and markdown-wrapped), and error cases
+
+AC14: Integration test: 10-turn decision loop with mocked AIInterface verifies orchestration correctness
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc path="docs/tech-spec-epic-2.md" title="Tech Spec Epic 2" section="4.3 Component: AIInterface">
+        Specifies AIInterface implementation: prompt structure (GOAL, STATE, KNOWLEDGE, INSTRUCTION sections), subprocess integration with Claude Code CLI, JSON response parsing with markdown extraction support, retry logic with exponential backoff (max 3 retries), and action validation against keybindings database. Critical for AC1-6, AC13.
+      </doc>
+      <doc path="docs/tech-spec-epic-2.md" title="Tech Spec Epic 2" section="4.4 Component: DecisionEngine">
+        Defines DecisionEngine orchestration: main loop (get_state → analyze_context → load_knowledge → query_ai → execute → log), dependency injection pattern for all 9 components, real-time progress display format, session management (start, run until goal/max_turns, summary), and error handling (KeyboardInterrupt, API failures). Critical for AC7-12, AC14.
+      </doc>
+      <doc path="docs/epic-stories.md" title="Epic Breakdown" section="Story 2.3: Claude Decision Loop Integration">
+        Defines story acceptance criteria: state formatting, Claude integration, action validation, decision latency (<5s), error handling, logging. Provides estimated effort (2-3 days) and technical notes on prompt engineering, response format (JSON), single-shot decisions, and Claude Code CLI usage.
+      </doc>
+      <doc path="docs/PRD.md" title="Product Requirements Document" section="NFR002: Performance - Decision Latency">
+        Specifies performance requirement: AI decision latency MUST be <5 seconds per turn (acceptable for turn-based gameplay). Knowledge retrieval <1 second, screen capture/parsing <500ms. Rationale: turn-based nature eliminates real-time pressure. Critical for AC9.
+      </doc>
+      <doc path="docs/PRD.md" title="Product Requirements Document" section="FR006: AI Decision Loop">
+        Defines functional requirement for Agent Mode decision loop: (1) Capture state (ASCII+JSON), (2) Query Claude with state+knowledge, (3) Receive action+reasoning, (4) Execute keypress, (5) Log decision/outcome, (6) Repeat until goal or failure.
+      </doc>
+      <doc path="docs/solution-architecture.md" title="Solution Architecture" section="Layer 4: Decision Layer (Brain)">
+        Defines architectural context for decision layer components: DecisionEngine (orchestrator), AIInterface (Claude communication), GoalManager (objective tracking). Shows integration with Layer 3 (Knowledge) and Layer 2 (Perception). Emphasizes dependency injection pattern for testability.
+      </doc>
+    </docs>
+    <code>
+      <artifact path="src/cddai/models/game_state.py" kind="dataclass" symbol="GameState" lines="11-27">
+        Primary data model for game state. Contains all vitals (health, thirst, hunger, fatigue, morale), location, visible_items, visible_threats, inventory, skills, world_time, turn_number, timestamp, consistency_score. AIInterface must format these fields into natural language for Claude prompts (AC1).
+      </artifact>
+      <artifact path="src/cddai/execution/terminal_controller.py" kind="class" symbol="TerminalController" lines="23-52">
+        Controls CDDA process via pexpect. DecisionEngine uses send_keypress(key) method to execute actions from Claude decisions. Already handles process lifecycle, cleanup, and health checks from Story 1.5.
+      </artifact>
+      <artifact path="src/cddai/perception/state_composer.py" kind="class" symbol="StateComposer" lines="14+">
+        Composes unified GameState from ASCII and JSON data. DecisionEngine calls compose_state(ascii_data, json_data, turn) in get_current_state() method (AC7). Returns GameState object for AI decision-making.
+      </artifact>
+      <artifact path="src/cddai/knowledge/knowledge_base.py" kind="class" symbol="KnowledgeBase" lines="13-42">
+        Loads knowledge artifacts based on context tags. DecisionEngine calls load_knowledge(tags) to retrieve relevant knowledge for Claude prompts (AC2, AC7). Returns formatted string ready for prompt inclusion. Already implemented in Story 2.1.
+      </artifact>
+      <artifact path="src/cddai/knowledge/context_analyzer.py" kind="class" symbol="ContextAnalyzer" lines="13-42">
+        Analyzes GameState to determine relevant knowledge tags. DecisionEngine calls analyze_situation(state) to get priority-ordered tags (AC7). Returns List[str] of tags (max 8) for knowledge retrieval. Already implemented in Story 2.2.
+      </artifact>
+      <artifact path="src/cddai/logging_config.py" kind="module" symbol="setup_logging" lines="1+">
+        Configures logging for entire application. DecisionEngine and AIInterface should use Python logging module (logger = logging.getLogger(__name__)) for debug/info/error messages. Already configured in Story 1.5.
+      </artifact>
+    </code>
+    <dependencies>
+      <python>
+        <runtime>
+          <package name="pexpect" version="4.9.0" usage="Terminal automation (TerminalController dependency)" />
+          <package name="subprocess" version="stdlib" usage="AIInterface uses subprocess.run() to call Claude Code CLI (AC3)" />
+          <package name="json" version="stdlib" usage="AIInterface uses json.loads() to parse Claude responses (AC4)" />
+          <package name="logging" version="stdlib" usage="DecisionEngine and AIInterface use logging for debug/info/error messages" />
+          <package name="time" version="stdlib" usage="Retry backoff (time.sleep) and decision latency measurement" />
+        </runtime>
+        <dev>
+          <package name="pytest" version="7.4.3" usage="Unit and integration testing (AC13, AC14)" />
+          <package name="mypy" version="1.7.1" usage="Static type checking for AIInterface and DecisionEngine" />
+          <package name="black" version="23.12.1" usage="Code formatting" />
+          <package name="pytest-cov" version="4.0+" usage="Test coverage measurement (target >80%)" />
+          <package name="unittest.mock" version="stdlib" usage="Mocking dependencies in tests (Mock, patch)" />
+        </dev>
+      </python>
+      <external>
+        <tool name="Claude Code CLI" usage="AIInterface calls via subprocess for AI decision-making (AC3). Must be available in PATH or configured path." />
+      </external>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="architecture_pattern">
+      Dependency Injection: DecisionEngine must accept all 9 component dependencies via __init__ constructor (terminal, screen_capture, screen_parser, json_reader, state_composer, knowledge_base, context_analyzer, ai_interface, goal_manager, decision_logger). This enables testability and flexible component swapping. See tech-spec-epic-2.md Section 4.4.
+    </constraint>
+    <constraint type="architecture_pattern">
+      Layer Separation: AIInterface and DecisionEngine are Layer 4 (Decision Layer). Must not directly manipulate Layer 1 (Execution) internals beyond public API (send_keypress). Must receive data from Layer 2 (Perception) via GameState objects only. Must query Layer 3 (Knowledge) via KnowledgeBase and ContextAnalyzer public APIs only. See solution-architecture.md.
+    </constraint>
+    <constraint type="performance">
+      Decision Latency: Total decision time (state capture → AI response → action execution) MUST be &lt;5 seconds average per turn. Break down: screen capture/parsing &lt;500ms (Epic 1), knowledge retrieval &lt;1s (Story 2.2), Claude API call &lt;5s including network latency. See PRD NFR002.
+    </constraint>
+    <constraint type="error_handling">
+      Retry Logic: AIInterface must retry Claude API calls with exponential backoff (2^attempt seconds) for max 3 attempts on transient failures (timeout, network errors). Fail fast after max retries. Log all retry attempts at WARNING level. See tech-spec-epic-2.md Section 4.3.
+    </constraint>
+    <constraint type="error_handling">
+      Graceful Shutdown: DecisionEngine must handle KeyboardInterrupt (Ctrl+C) gracefully in run_session loop. Use try/except/finally pattern: catch KeyboardInterrupt, log "Session interrupted by user", execute cleanup in finally block (display summary, close terminal). See tech-spec-epic-2.md Section 4.4.
+    </constraint>
+    <constraint type="testing">
+      Unit Testing: AIInterface and DecisionEngine must have comprehensive unit tests (&gt;80% coverage target). Mock all dependencies for isolated testing. Test error cases (timeout, invalid JSON, API failure). See AC13, AC14.
+    </constraint>
+    <constraint type="code_quality">
+      Type Hints: All methods must have complete type hints for parameters and return values. Use Python 3.11+ type syntax (int | None instead of Optional[int]). Enable mypy type checking. See tech-spec-epic-1.md Section 1 (already established pattern).
+    </constraint>
+    <constraint type="prompt_engineering">
+      Structured Prompts: AIInterface prompts must have four clearly delimited sections: GOAL, STATE, KNOWLEDGE, INSTRUCTION. Include example JSON responses in INSTRUCTION section to guide Claude output format. Request only single keypress per decision (not multi-step plans). See tech-spec-epic-2.md Section 4.3.
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface name="TerminalController.send_keypress" kind="method" signature="send_keypress(self, key: str) -&gt; None" path="src/cddai/execution/terminal_controller.py">
+      Sends single keypress to CDDA game. DecisionEngine calls this after receiving Claude's action decision. Validates key against VALID_KEYS, raises ValueError if invalid, RuntimeError if process not alive. Already handles activity time tracking for health checks.
+    </interface>
+    <interface name="StateComposer.compose_state" kind="method" signature="compose_state(self, ascii_data: Dict[str, Any], json_data: Dict[str, Any], turn_number: int) -&gt; GameState" path="src/cddai/perception/state_composer.py">
+      Creates unified GameState from perception data. DecisionEngine calls this in get_current_state() pipeline. Returns GameState dataclass with all fields populated (may contain None for unavailable data). Calculates consistency_score for validation.
+    </interface>
+    <interface name="KnowledgeBase.load_knowledge" kind="method" signature="load_knowledge(self, tags: Iterable[str]) -&gt; str" path="src/cddai/knowledge/knowledge_base.py">
+      Returns formatted knowledge string for provided tags. DecisionEngine passes tags from ContextAnalyzer. Baseline knowledge (keybindings, basic survival) always included. Results cached by tag combination. Returns text ready for prompt inclusion.
+    </interface>
+    <interface name="ContextAnalyzer.analyze_situation" kind="method" signature="analyze_situation(self, state: GameState) -&gt; List[str]" path="src/cddai/knowledge/context_analyzer.py">
+      Analyzes GameState and returns priority-ordered knowledge tags (max 8). DecisionEngine calls before load_knowledge(). Uses urgency scoring: CRITICAL (8-10), IMPORTANT (5-7), USEFUL (2-4). Returns fallback tags if no urgency detected.
+    </interface>
+    <interface name="GameState" kind="dataclass" signature="GameState(health, thirst, hunger, fatigue, morale, location, visible_items, visible_threats, inventory, skills, world_time, turn_number, timestamp, consistency_score)" path="src/cddai/models/game_state.py">
+      Complete game state snapshot. All decision-making components receive this as primary input. Fields may be None if data unavailable. AIInterface formats this into natural language for Claude prompts (AC1).
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>
+Testing framework: pytest 7.4.3 with fixtures and parametrization. Unit tests use unittest.mock for dependency isolation. Integration tests may use real components with mocked AIInterface. Type hints required on all test functions. Test file naming: test_*.py in tests/unit/ or tests/integration/. Fixtures defined locally or in conftest.py. Target: >80% code coverage (pytest-cov). Existing pattern: helper functions like build_state(**overrides) for test data creation. Assert behavior, not implementation. See tests/unit/test_context_analyzer.py for examples.
+    </standards>
+    <locations>
+- tests/unit/test_ai_interface.py (new file for AC13)
+- tests/integration/test_decision_loop.py (new file for AC14)
+- tests/unit/ (existing unit test directory)
+- tests/integration/ (existing integration test directory)
+    </locations>
+    <ideas>
+AC1: Test AIInterface._build_prompt() formats all GameState fields correctly (health, thirst, hunger, fatigue, morale, location, items, threats, world_time)
+AC2: Test AIInterface._build_prompt() includes GOAL, STATE, KNOWLEDGE, INSTRUCTION sections with correct structure
+AC3: Test AIInterface._call_claude_cli() subprocess integration with mocked subprocess.run()
+AC4: Test AIInterface._parse_response() handles plain JSON: {"action": "e", "reasoning": "..."}
+AC4: Test AIInterface._parse_response() handles markdown-wrapped JSON: ```json\n{"action": "e", "reasoning": "..."}\n```
+AC4: Test AIInterface._parse_response() raises ValueError on invalid JSON
+AC4: Test AIInterface._parse_response() raises ValueError on missing "action" field
+AC5: Test AIInterface.validate_action() accepts valid keybindings (e, G, a, etc.)
+AC5: Test AIInterface.validate_action() rejects invalid keybindings (X, %, etc.)
+AC6: Test AIInterface.query_claude() retries on subprocess timeout (max 3 attempts with exponential backoff)
+AC6: Test AIInterface.query_claude() raises RuntimeError after max retries exhausted
+AC7: Test DecisionEngine.run_session() orchestrates correct call sequence: get_state → analyze → load_knowledge → query_ai → execute → log
+AC8: Test DecisionEngine.__init__() accepts all 9 dependencies via dependency injection
+AC9: Test DecisionEngine decision latency is <5 seconds average (performance test over 20 turns)
+AC10: Test DecisionEngine.run_session() handles KeyboardInterrupt gracefully (logs, displays summary, cleanup)
+AC10: Test DecisionEngine.run_session() handles Claude API failures gracefully (logs error, continues or stops)
+AC11: Test DecisionEngine._display_progress() formats output correctly (turn, timestamp, action, reasoning, state, progress)
+AC12: Test DecisionEngine.run_session() checks goal completion each turn and exits when achieved
+AC12: Test DecisionEngine._display_summary() shows final state and goal status
+AC14: Integration test with mocked AIInterface: run 10-turn session, verify all components called in correct order
+    </ideas>
+  </tests>
+</story-context>

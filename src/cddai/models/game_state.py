@@ -17,6 +17,9 @@ class GameState:
     fatigue: str | None
     morale: int | None
     location: str | None
+    ui_state: str | None = None
+    ui_title: str | None = None
+    ui_options: List[str] = field(default_factory=list)
     visible_items: List[str] = field(default_factory=list)
     visible_threats: List[str] = field(default_factory=list)
     inventory: List[Dict[str, Any]] = field(default_factory=list)

@@ -1,2 +1,4 @@
 pexpect==4.9.0
+click==8.1.7
 pytest==7.4.3
+requests==2.31.0

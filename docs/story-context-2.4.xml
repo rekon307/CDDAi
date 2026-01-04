@@ -1,0 +1,365 @@
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>2.4</storyId>
+    <title>Goal Tracking, Decision Logging, and CLI Interface</title>
+    <status>Draft</status>
+    <generatedAt>2025-10-12</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/rek/MAIN/1. Projects/CDDAi/docs/stories/story-2.4.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>a user</asA>
+    <iWant>a command-line interface to start autonomous gameplay sessions with goal tracking and decision logging</iWant>
+    <soThat>I can run 3-day survival demos and analyze AI decision-making</soThat>
+    <tasks>
+      <task id="1" status="pending">
+        <goal>Implement GoalManager Class</goal>
+        <acceptanceCriteria>AC1, AC2, AC3</acceptanceCriteria>
+        <subtasks>
+          <subtask>Create src/cddai/decision/goal_manager.py file</subtask>
+          <subtask>Implement __init__() with goal and start_time attributes</subtask>
+          <subtask>Implement set_goal(goal_description: str) method</subtask>
+          <subtask>Implement is_complete(state: GameState) → bool with goal parsing logic</subtask>
+          <subtask>Add "survive 3 days" goal detection (elapsed_time >= 4320 minutes)</subtask>
+          <subtask>Add "find vehicle" goal detection (check visible_items for "vehicle")</subtask>
+          <subtask>Implement get_progress(state: GameState) → str for human-readable progress</subtask>
+          <subtask>Unit tests: Test goal completion detection for "survive 3 days" and "find vehicle"</subtask>
+          <subtask>Unit tests: Test progress calculation at various time points</subtask>
+        </subtasks>
+      </task>
+      <task id="2" status="pending">
+        <goal>Implement DecisionLogger Class</goal>
+        <acceptanceCriteria>AC4, AC5, AC6</acceptanceCriteria>
+        <subtasks>
+          <subtask>Create src/cddai/logging/decision_logger.py file</subtask>
+          <subtask>Implement __init__(log_dir: Path) constructor with log directory creation</subtask>
+          <subtask>Implement start_session() creating new JSONL file with timestamp</subtask>
+          <subtask>Implement log_decision() with all required fields per AC#5</subtask>
+          <subtask>Ensure JSONL format: one JSON object per line, append-only writes</subtask>
+          <subtask>Unit tests: Verify log file creation and format correctness</subtask>
+          <subtask>Unit tests: Test multiple decision logging with correct JSONL structure</subtask>
+        </subtasks>
+      </task>
+      <task id="3" status="pending">
+        <goal>Wire GoalManager and DecisionLogger into DecisionEngine</goal>
+        <acceptanceCriteria>AC9, AC10, AC11</acceptanceCriteria>
+        <subtasks>
+          <subtask>Update DecisionEngine to accept goal_manager and decision_logger dependencies</subtask>
+          <subtask>Update run_session() to call decision_logger.start_session() at start</subtask>
+          <subtask>Update main loop to call decision_logger.log_decision() after each action</subtask>
+          <subtask>Implement _display_progress() method showing turn, action, reasoning, state, progress</subtask>
+          <subtask>Implement _display_summary() method showing final statistics and log file path</subtask>
+          <subtask>Add Ctrl+C handling in try/except KeyboardInterrupt block</subtask>
+          <subtask>Add finally block for cleanup and summary display</subtask>
+          <subtask>Integration test: Mock all dependencies, verify orchestration for 10 turns</subtask>
+        </subtasks>
+      </task>
+      <task id="4" status="pending">
+        <goal>Implement CLI Commands</goal>
+        <acceptanceCriteria>AC7, AC8</acceptanceCriteria>
+        <subtasks>
+          <subtask>Install click library: pip install click==8.1.7</subtask>
+          <subtask>Create src/cddai/cli/__init__.py file</subtask>
+          <subtask>Create src/cddai/cli/commands.py with click-based CLI</subtask>
+          <subtask>Implement main CLI group: @click.group()</subtask>
+          <subtask>Implement agent command group: @click.group() under main</subtask>
+          <subtask>Implement start command: @click.command() with options</subtask>
+          <subtask>Add --goal option (required): High-level objective</subtask>
+          <subtask>Add --max-turns option (default 1000): Maximum turns before stopping</subtask>
+          <subtask>Add --cdda-path option: Path to CDDA executable</subtask>
+          <subtask>Add --data-path option: Path to CDDA data directory</subtask>
+          <subtask>Wire CLI to initialize all components and call DecisionEngine.run_session()</subtask>
+          <subtask>Add setup.py or pyproject.toml entry_points for `cddai` command</subtask>
+          <subtask>Manual test: `cddai agent start --goal "survive 3 days" --max-turns 50`</subtask>
+        </subtasks>
+      </task>
+      <task id="5" status="pending">
+        <goal>Integration Testing</goal>
+        <acceptanceCriteria>AC12</acceptanceCriteria>
+        <subtasks>
+          <subtask>Create tests/integration/test_full_session.py</subtask>
+          <subtask>Implement test_50_turn_session_with_mocks()</subtask>
+          <subtask>Mock AIInterface with fixture responses</subtask>
+          <subtask>Mock TerminalController to avoid spawning CDDA</subtask>
+          <subtask>Mock ScreenCapture and JSONReader with fixture data</subtask>
+          <subtask>Use real GoalManager, DecisionLogger, ContextAnalyzer, KnowledgeBase</subtask>
+          <subtask>Run 50-turn session and verify completion</subtask>
+          <subtask>Verify decision log file created with 50 entries</subtask>
+          <subtask>Verify log file has valid JSONL format</subtask>
+          <subtask>Verify final summary displays correctly</subtask>
+        </subtasks>
+      </task>
+      <task id="6" status="pending">
+        <goal>Documentation and Polish</goal>
+        <acceptanceCriteria>AC7, AC8, AC9, AC10</acceptanceCriteria>
+        <subtasks>
+          <subtask>Update README.md with CLI usage examples</subtask>
+          <subtask>Document all CLI options and their defaults</subtask>
+          <subtask>Add example command: `cddai agent start --goal "survive 3 days"`</subtask>
+          <subtask>Document decision log format and analysis tips</subtask>
+          <subtask>Add troubleshooting section for common CLI issues</subtask>
+        </subtasks>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">GoalManager tracks high-level goals with string-based parsing (minimum: "survive 3 days", "find vehicle")</criterion>
+    <criterion id="AC2">GoalManager.is_complete() detects goal completion based on GameState (survive 3 days = world_time >= 4320 minutes)</criterion>
+    <criterion id="AC3">GoalManager.get_progress() returns human-readable progress string (e.g., "Day 1.5 / 3.0 (50% complete)")</criterion>
+    <criterion id="AC4">DecisionLogger creates JSONL log files with unique session timestamps (session_YYYYMMDD_HHMMSS.jsonl)</criterion>
+    <criterion id="AC5">DecisionLogger.log_decision() writes complete decision records including: turn, timestamp, game_time_minutes, state_snapshot, context_tags, ai_reasoning, action_taken, execution_time_ms</criterion>
+    <criterion id="AC6">Decision logs are append-only JSONL format (one JSON object per line, crash-safe, streamable)</criterion>
+    <criterion id="AC7">CLI command `cddai agent start --goal "survive 3 days"` launches autonomous session</criterion>
+    <criterion id="AC8">CLI supports options: --max-turns (default 1000), --cdda-path (path to CDDA executable), --data-path (CDDA data directory)</criterion>
+    <criterion id="AC9">Real-time progress display shows: turn number, timestamp, action, reasoning, state summary, and goal progress each turn</criterion>
+    <criterion id="AC10">Session summary at end displays: total turns, final state, goal status (ACHIEVED/NOT ACHIEVED), log file path</criterion>
+    <criterion id="AC11">Error handling: Graceful shutdown on Ctrl+C, cleanup of resources, log file integrity preserved</criterion>
+    <criterion id="AC12">Integration test: 50-turn session with mocked components completes successfully with valid logs</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc id="1">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/tech-spec-epic-2.md</path>
+        <title>Tech Spec: Epic 2 - Agent Intelligence (Knowledge and Decision-Making)</title>
+        <section>4.5 Component: GoalManager</section>
+        <snippet>GoalManager Design: Simple string-based goal parsing for MVP. Tracks start_time from first is_complete() call (lazy initialization). Extensible: Easy to add new goal types by extending is_complete() logic. Class definition includes: __init__(), set_goal(goal_description: str), is_complete(state: GameState) → bool with goal parsing logic, get_progress(state: GameState) → str for human-readable progress.</snippet>
+      </doc>
+      <doc id="2">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/tech-spec-epic-2.md</path>
+        <title>Tech Spec: Epic 2 - Agent Intelligence (Knowledge and Decision-Making)</title>
+        <section>4.6 Component: DecisionLogger</section>
+        <snippet>DecisionLogger Design: JSONL format chosen for crash-safety (append-only, atomic writes per line). Each decision is fully self-contained (no cross-referencing required). Supports streaming analysis (read line-by-line without loading full file). Class definition includes: __init__(log_dir: Path), start_session() creating new JSONL file with timestamp, log_decision() with all required fields per AC#5.</snippet>
+      </doc>
+      <doc id="3">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/tech-spec-epic-2.md</path>
+        <title>Tech Spec: Epic 2 - Agent Intelligence (Knowledge and Decision-Making)</title>
+        <section>2.1 Layer Overview and 4.4 Component: DecisionEngine</section>
+        <snippet>CLI Design: Click framework for professional CLI experience (help text, option validation). Dependency injection: CLI initializes all components and wires them together. Configuration priority: CLI options &gt; environment variables &gt; defaults. DecisionEngine orchestrates main decision loop, coordinates all layers. run_session(goal, max_turns) implements main loop with error handling, Ctrl+C handling in try/except KeyboardInterrupt block, finally block for cleanup and summary display.</snippet>
+      </doc>
+      <doc id="4">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/tech-spec-epic-2.md</path>
+        <title>Tech Spec: Epic 2 - Agent Intelligence (Knowledge and Decision-Making)</title>
+        <section>3.2 Decision Log Format (JSONL)</section>
+        <snippet>Decision log JSONL format specification: Each entry contains turn, timestamp, game_time_minutes, state_snapshot (health, thirst, hunger, location, visible_items, visible_threats), context_tags, ai_reasoning, action_taken, execution_time_ms. Format is append-only, one JSON object per line, crash-safe, streamable.</snippet>
+      </doc>
+      <doc id="5">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/PRD.md</path>
+        <title>CDDAi Product Requirements Document (PRD)</title>
+        <section>NFR002: Performance - Decision Latency</section>
+        <snippet>AI decision latency MUST be &lt;5 seconds per turn (acceptable for turn-based gameplay). Knowledge retrieval MUST not exceed 1 second per query. Screen capture and parsing MUST complete within 500ms per turn. Rationale: Turn-based nature eliminates real-time pressure; user experience not impacted by multi-second think time.</snippet>
+      </doc>
+      <doc id="6">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/solution-architecture.md</path>
+        <title>CDDAi Solution Architecture Document</title>
+        <section>2. Architecture Overview - Layer Architecture Diagram</section>
+        <snippet>Layer 5: CLI Interface (CLICommands - click-based) → Layer 4: Decision Layer (Brain - DecisionEngine, AIInterface, GoalManager) → Layer 3: Knowledge Layer (Memory - KnowledgeBase, ContextAnalyzer) → Layer 2: Perception Layer (Senses - ScreenCapture, ScreenParser, JSONReader, StateComposer) → Layer 1: Execution Layer (Hands - TerminalController). Cross-Cutting: DecisionLogger (all layers use it).</snippet>
+      </doc>
+      <doc id="7">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/tech-spec-epic-2.md</path>
+        <title>Tech Spec: Epic 2 - Agent Intelligence (Knowledge and Decision-Making)</title>
+        <section>1. Technology Stack</section>
+        <snippet>Technology stack includes: Python 3.11+, Claude Code CLI (latest), json/pathlib/subprocess (stdlib), PyYAML 6.0.1 for config, click 8.1.7 for CLI framework, pytest 7.4.3 for testing, mypy 1.7.1 for type checking, black 23.12.1 for code formatting.</snippet>
+      </doc>
+      <doc id="8">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/docs/PRD.md</path>
+        <title>CDDAi Product Requirements Document (PRD)</title>
+        <section>FR008: Autonomous Goal Execution</section>
+        <snippet>System SHALL accept high-level goals from user ("survive 3 days from shelter start") and autonomously execute actions to achieve goal without further human intervention until completion or failure.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <file id="1">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/decision/decision_engine.py</path>
+        <kind>class</kind>
+        <symbol>DecisionEngine</symbol>
+        <lines>26-223</lines>
+        <reason>Existing DecisionEngine class that needs to be updated to accept goal_manager and decision_logger dependencies, implement _display_progress() and _display_summary() methods, add Ctrl+C handling and cleanup logic. Currently has basic structure but needs enhancements for AC#9, AC#10, AC#11.</reason>
+      </file>
+      <file id="2">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/decision/goal_manager.py</path>
+        <kind>class</kind>
+        <symbol>GoalManager</symbol>
+        <lines>13-77</lines>
+        <reason>Existing GoalManager class that implements goal tracking with set_goal(), is_complete(), and get_progress() methods. Already supports "survive 3 days" and "find vehicle" goals. Satisfies AC#1, AC#2, AC#3.</reason>
+      </file>
+      <file id="3">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/logging/decision_logger.py</path>
+        <kind>class</kind>
+        <symbol>DecisionLogger</symbol>
+        <lines>16-82</lines>
+        <reason>Existing DecisionLogger class with start_session(), log_decision(), and log_error() methods. Implements JSONL format with session_YYYYMMDD_HHMMSS.jsonl naming. Already includes all required fields per AC#5. Satisfies AC#4, AC#5, AC#6.</reason>
+      </file>
+      <file id="4">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/models/game_state.py</path>
+        <kind>dataclass</kind>
+        <symbol>GameState</symbol>
+        <lines>1-50</lines>
+        <reason>Core data model representing game state with health, thirst, hunger, location, world_time, and other fields. Used throughout decision loop and logging. Essential for understanding state structure for goal tracking and logging.</reason>
+      </file>
+      <file id="5">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/execution/terminal_controller.py</path>
+        <kind>class</kind>
+        <symbol>TerminalController</symbol>
+        <lines>1-100</lines>
+        <reason>Handles terminal control and keypress execution via pexpect. DecisionEngine calls terminal.send_keypress(action) to execute AI decisions. Understanding this interface is necessary for CLI command implementation.</reason>
+      </file>
+      <file id="6">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/knowledge/knowledge_base.py</path>
+        <kind>class</kind>
+        <symbol>KnowledgeBase</symbol>
+        <lines>1-50</lines>
+        <reason>Provides load_knowledge() method for context-aware knowledge retrieval. DecisionEngine uses this to load relevant game mechanics before querying AI. Needed to understand knowledge integration in decision loop.</reason>
+      </file>
+      <file id="7">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/knowledge/context_analyzer.py</path>
+        <kind>class</kind>
+        <symbol>ContextAnalyzer</symbol>
+        <lines>1-50</lines>
+        <reason>Analyzes game state to determine relevant context tags for knowledge loading. DecisionEngine calls analyze_situation(state) to prioritize knowledge based on urgency. Part of decision loop orchestration.</reason>
+      </file>
+      <file id="8">
+        <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/decision/ai_interface.py</path>
+        <kind>class</kind>
+        <symbol>AIInterface</symbol>
+        <lines>1-100</lines>
+        <reason>Interfaces with Claude Code CLI for AI decision-making. DecisionEngine calls query_claude(state, knowledge, goal) to get action and reasoning. Critical for understanding AI integration in decision loop.</reason>
+      </file>
+    </code>
+    <dependencies>
+      <python>
+        <package>click</package>
+        <version>8.1.7</version>
+        <purpose>CLI framework for implementing cddai agent start command with options (--goal, --max-turns, --cdda-path, --data-path)</purpose>
+      </python>
+      <python>
+        <package>pexpect</package>
+        <version>4.9.0</version>
+        <purpose>Terminal automation for controlling CDDA game process (already in use by TerminalController)</purpose>
+      </python>
+      <python>
+        <package>pytest</package>
+        <version>7.4.3</version>
+        <purpose>Testing framework for unit and integration tests</purpose>
+      </python>
+      <python>
+        <package>python</package>
+        <version>3.11+</version>
+        <purpose>Runtime environment with stdlib modules (json, pathlib, datetime, logging, subprocess)</purpose>
+      </python>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint id="1" source="Tech-spec-epic-2.md#2.1">
+      <description>Layer 5 CLI must use click framework for command structure with decorator-based syntax (@click.command(), @click.option())</description>
+    </constraint>
+    <constraint id="2" source="Tech-spec-epic-2.md#4.5">
+      <description>GoalManager uses simple string-based goal parsing for MVP (e.g., "survive 3 days" → check world_time >= 4320 minutes)</description>
+    </constraint>
+    <constraint id="3" source="Tech-spec-epic-2.md#4.6">
+      <description>DecisionLogger must write JSONL format (one JSON object per line, append-only) for crash-safety and streamability</description>
+    </constraint>
+    <constraint id="4" source="PRD.md#NFR002">
+      <description>Decision latency must be &lt;5 seconds per turn average. Monitor and log latency violations.</description>
+    </constraint>
+    <constraint id="5" source="Tech-spec-epic-2.md#4.4">
+      <description>DecisionEngine main loop follows strict flow: get_state → analyze_context → load_knowledge → query_ai → execute → log → display_progress</description>
+    </constraint>
+    <constraint id="6" source="Solution-architecture.md#2.3">
+      <description>DecisionEngine uses dependency injection pattern - all components (terminal, screen_capture, ai_interface, goal_manager, decision_logger) are injected in __init__()</description>
+    </constraint>
+    <constraint id="7" source="Tech-spec-epic-2.md#4.4">
+      <description>Error handling: Graceful Ctrl+C with try/except KeyboardInterrupt, cleanup in finally block, preserve log file integrity</description>
+    </constraint>
+    <constraint id="8" source="Project structure">
+      <description>CLI module location: src/cddai/cli/__init__.py and src/cddai/cli/commands.py. Entry point via setup.py or pyproject.toml entry_points for `cddai` command.</description>
+    </constraint>
+  </constraints>
+  <interfaces>
+    <interface id="1">
+      <name>GoalManager.set_goal</name>
+      <kind>method</kind>
+      <signature>set_goal(goal_description: str) → None</signature>
+      <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/decision/goal_manager.py</path>
+      <description>Set the high-level goal for the session. Called once at session start.</description>
+    </interface>
+    <interface id="2">
+      <name>GoalManager.is_complete</name>
+      <kind>method</kind>
+      <signature>is_complete(state: GameState) → bool</signature>
+      <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/decision/goal_manager.py</path>
+      <description>Check if goal has been achieved based on current game state. Returns True when goal complete.</description>
+    </interface>
+    <interface id="3">
+      <name>GoalManager.get_progress</name>
+      <kind>method</kind>
+      <signature>get_progress(state: GameState) → str</signature>
+      <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/decision/goal_manager.py</path>
+      <description>Return human-readable progress string (e.g., "Day 1.5 / 3.0 (50% complete)").</description>
+    </interface>
+    <interface id="4">
+      <name>DecisionLogger.start_session</name>
+      <kind>method</kind>
+      <signature>start_session() → None</signature>
+      <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/logging/decision_logger.py</path>
+      <description>Create new JSONL log file with timestamp: session_YYYYMMDD_HHMMSS.jsonl</description>
+    </interface>
+    <interface id="5">
+      <name>DecisionLogger.log_decision</name>
+      <kind>method</kind>
+      <signature>log_decision(turn: int, state: GameState, context_tags: Iterable[str], reasoning: str, action: str, execution_time_ms: int) → None</signature>
+      <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/logging/decision_logger.py</path>
+      <description>Append decision record to JSONL file with all required fields per AC#5</description>
+    </interface>
+    <interface id="6">
+      <name>DecisionLogger.log_error</name>
+      <kind>method</kind>
+      <signature>log_error(error_type: str, message: str) → None</signature>
+      <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/logging/decision_logger.py</path>
+      <description>Log error conditions to JSONL file for debugging</description>
+    </interface>
+    <interface id="7">
+      <name>DecisionEngine.run_session</name>
+      <kind>method</kind>
+      <signature>run_session(goal: str, max_turns: int = 1000) → None</signature>
+      <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/decision/decision_engine.py</path>
+      <description>Main decision loop. Orchestrates perception, knowledge, AI, execution, and logging. CLI will call this method.</description>
+    </interface>
+    <interface id="8">
+      <name>TerminalController.send_keypress</name>
+      <kind>method</kind>
+      <signature>send_keypress(key: str) → bool</signature>
+      <path>/Users/rek/MAIN/1. Projects/CDDAi/src/cddai/execution/terminal_controller.py</path>
+      <description>Send single keypress to CDDA terminal. Returns True if successful.</description>
+    </interface>
+  </interfaces>
+  <tests>
+    <standards>
+Testing framework: pytest 7.4.3 with fixtures and mocks. Unit tests for isolated component logic (80%+ coverage target for core logic). Integration tests for layer interactions with mocked dependencies. Type checking with mypy 1.7.1. Code formatting with black 23.12.1. Test organization: tests/unit/ for fast isolated tests, tests/integration/ for slower multi-component tests. Use unittest.mock.Mock for mocking AIInterface, TerminalController, and other dependencies. Integration tests should use real GoalManager, DecisionLogger, ContextAnalyzer, and KnowledgeBase where possible.
+    </standards>
+    <locations>
+tests/unit/test_goal_manager.py - Unit tests for GoalManager goal detection and progress tracking
+tests/unit/test_decision_logger.py - Unit tests for DecisionLogger JSONL format and file operations
+tests/unit/test_decision_engine.py - Unit tests for DecisionEngine orchestration with mocked dependencies
+tests/integration/test_full_session.py - Integration test for 50-turn session with mocked AI
+tests/integration/test_decision_loop.py - Integration test for decision loop orchestration (already exists, may need updates)
+    </locations>
+    <ideas>
+AC1: Test GoalManager.set_goal() stores goal correctly, handles empty/None input
+AC2: Test GoalManager.is_complete() detects "survive 3 days" when world_time >= 4320, detects "find vehicle" when visible_items contains vehicle
+AC3: Test GoalManager.get_progress() returns correct format "Day X.XX / 3.0 (XX% complete)", handles edge cases (0%, 100%, >100%)
+AC4: Test DecisionLogger.start_session() creates file with correct naming format session_YYYYMMDD_HHMMSS.jsonl
+AC5: Test DecisionLogger.log_decision() writes JSON with all required fields: turn, timestamp, game_time_minutes, state_snapshot, context_tags, ai_reasoning, action_taken, execution_time_ms
+AC6: Test DecisionLogger produces valid JSONL (one JSON object per line, can be read line-by-line)
+AC7-AC8: Integration test: Mock all components, call CLI command equivalent, verify DecisionEngine.run_session() called with correct args
+AC9: Test DecisionEngine._display_progress() outputs correct format with turn, timestamp, action, reasoning, state, progress
+AC10: Test DecisionEngine._display_summary() displays total turns, final state, goal status, log file path
+AC11: Test DecisionEngine handles KeyboardInterrupt gracefully, cleanup in finally block, log file preserved
+AC12: Integration test_50_turn_session_with_mocks() - Mock AIInterface with fixture responses, use real components for other layers, verify 50 log entries, valid JSONL format
+    </ideas>
+  </tests>
+</story-context>

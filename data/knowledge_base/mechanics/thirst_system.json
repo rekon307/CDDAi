@@ -1,0 +1,32 @@
+{
+  "topic": "thirst_system",
+  "tags": ["mechanics", "survival", "thirst"],
+  "summary": "Thirst rises roughly every 30 in-game minutes; dehydration quickly applies speed and health penalties.",
+  "details": {
+    "level_progression": [
+      {"level": "Quenched", "thirst_range": [-100, -1], "effects": ["Bonus to focus recovery"], "recommendation": "No action needed"},
+      {"level": "Slaked", "thirst_range": [0, 39], "effects": ["Baseline"], "recommendation": "Maintain with periodic drinks"},
+      {"level": "Thirsty", "thirst_range": [40, 79], "effects": ["-10% move speed", "Minor focus loss"], "recommendation": "Drink within the hour"},
+      {"level": "Very Thirsty", "thirst_range": [80, 119], "effects": ["-25% move speed", "Minor pain"], "recommendation": "Drink immediately; prepare boiled water"},
+      {"level": "Dehydrated", "thirst_range": [120, 200], "effects": ["-50% move speed", "Health damage", "Risk of death"], "recommendation": "Emergency: drink sterile water now"}
+    ],
+    "water_sources": [
+      {"source": "Clean water", "acquisition": "Boiled water, water purifier, bottled water", "risk": "None"},
+      {"source": "Well water", "acquisition": "Farm pumps, public wells", "risk": "Usually safe"},
+      {"source": "Toilet water", "acquisition": "Household bathrooms", "risk": "Must boil to avoid parasites"},
+      {"source": "Rainwater", "acquisition": "Rain catcher, funnels", "risk": "Boil or use tablets"},
+      {"source": "River/pond", "acquisition": "Natural bodies of water", "risk": "Boil or purify"}
+    ],
+    "actions": [
+      {"key": "E", "action": "Drink from adjacent source"},
+      {"key": "a", "action": "Activate water purifier or purification tablets"},
+      {"key": "&", "action": "Craft sealed containers or water purification tools"},
+      {"key": "O", "action": "Open containers to collect rain"}
+    ],
+    "tips": [
+      "Always keep at least 2 clean water portions in inventory.",
+      "Craft a makeshift funnel early to harvest rainwater.",
+      "Store boiled water in plastic bottles or canteens to prevent spill." 
+    ]
+  }
+}

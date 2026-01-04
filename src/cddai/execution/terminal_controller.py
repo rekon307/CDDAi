@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Optional
 
 import pexpect
+import string
 
 from cddai import config
 
@@ -17,7 +18,30 @@ TERMINAL_ROWS = 24
 TERMINAL_COLUMNS = 80
 DEFAULT_TIMEOUT_SECONDS = 30
 HANG_TIMEOUT_SECONDS = 10
-VALID_KEYS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 \n")
+
+# Map knowledge base key names to terminal sequences (Story 2.3 Task 6)
+# These mappings allow AIInterface to use descriptive key names from cdda_controls.json
+# while TerminalController sends the correct terminal escape sequences
+KEY_TRANSLATIONS = {
+    "RETURN": "\n",
+    "Esc": "\x1b",  # ESC
+    "Tab": "\t",
+    "BACKTAB": "\x1b[Z",  # Shift+Tab
+    "Up Arrow": "\x1b[A",
+    "Down Arrow": "\x1b[B",
+    "Right Arrow": "\x1b[C",
+    "Left Arrow": "\x1b[D",
+    "Home": "\x1b[H",
+    "End": "\x1b[F",
+    "Page Up": "\x1b[5~",
+    "Page Down": "\x1b[6~",
+    "F1": "\x1bOP",
+    "F5": "\x1b[15~",
+}
+
+# Valid keys: single alphanumeric/space/newline/common punctuation PLUS all translated terminal sequences
+# Story 2.6: Added CDDA menu characters: ! @ + - * / . , ; : ? ( ) [ ] { } < > = _ ~
+VALID_KEYS = set(string.printable) | set(KEY_TRANSLATIONS.values())
 
 
 class TerminalController:
@@ -49,9 +73,13 @@ class TerminalController:
         try:
             # Story 0.1: Use /bin/sh wrapper to handle paths with spaces in pexpect
             # pexpect has issues with spaces in executable paths, so we use shell wrapper
+            # CRITICAL: Wrap path in double quotes to handle spaces correctly
+            # Story 2.6: Set TERM environment variable for ncurses to work properly
+            # Story 2.6: Change to CDDA directory so it can find ./data/ folder
+            cdda_dir = Path(self.cdda_path).parent
             process = pexpect.spawn(
                 "/bin/sh",
-                ["-c", str(self.cdda_path)],
+                ["-c", f'cd "{str(cdda_dir)}" && export TERM=xterm-256color && "{str(self.cdda_path)}"'],
                 encoding="utf-8",
                 timeout=DEFAULT_TIMEOUT_SECONDS,
             )
@@ -68,19 +96,26 @@ class TerminalController:
         """
         Validate and send a single keypress to the CDDA process.
 
+        Args:
+            key: Either a single character or a knowledge-base key name (e.g., 'RETURN', 'Esc', 'Up Arrow')
+
         Returns:
             True if keypress was sent successfully, False if rejected (invalid key or dead process)
         """
-        if key not in VALID_KEYS:
-            logger.warning("Invalid keypress rejected: %r (not in whitelist)", key)
+        # Translate knowledge base key names to terminal sequences (Story 2.3 Task 6)
+        translated_key = KEY_TRANSLATIONS.get(key, key)
+
+        # Validate the translated key (not the original)
+        if translated_key not in VALID_KEYS:
+            logger.warning("Invalid keypress rejected: %r (translated from %r, not in whitelist)", translated_key, key)
             return False
 
         if not self.is_alive() or self.process is None:
             logger.warning("Cannot send keypress: CDDA process is not alive")
             return False
 
-        logger.debug("Sending keypress: %r", key)
-        self.process.send(key)
+        logger.debug("Sending keypress: %r (original: %r)", translated_key, key if key != translated_key else "same")
+        self.process.send(translated_key)
         self.last_activity_time = time.time()
         time.sleep(0.1)
         return True

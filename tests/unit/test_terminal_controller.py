@@ -153,7 +153,7 @@ def test_send_keypress_invalid(
 ) -> None:
     controller = TerminalController(fake_executable)
     with caplog.at_level(logging.WARNING):
-        result = controller.send_keypress("@")
+        result = controller.send_keypress("#")  # Story 2.6: Use # instead of @ (@ is now valid for CDDA menus)
     assert result is False
     assert any("Invalid keypress rejected" in record.message for record in caplog.records)
 
@@ -402,10 +402,10 @@ def test_send_keypress_multiple_invalid_attempts_continue(
     controller.process = process
 
     with caplog.at_level(logging.WARNING):
-        # Try multiple invalid keys
-        assert controller.send_keypress("@") is False
+        # Try multiple invalid keys (Story 2.6: Use chars not in VALID_KEYS)
         assert controller.send_keypress("#") is False
         assert controller.send_keypress("$") is False
+        assert controller.send_keypress("^") is False
         # Then try a valid key
         assert controller.send_keypress("a") is True
 
@@ -431,3 +431,91 @@ def test_send_keypress_unicode_rejected(
 
     assert process.sent == []
     assert any("Invalid keypress rejected" in record.message for record in caplog.records)
+
+
+def test_send_keypress_translates_knowledge_base_keys(
+    fake_executable: Path,
+    process_factory: Callable[..., "DummyProcess"],
+) -> None:
+    """Test that knowledge base key names are translated to terminal sequences (Story 2.3 Task 6)."""
+    controller = TerminalController(fake_executable)
+    process = process_factory()
+    controller.process = process
+
+    # Test RETURN → \n
+    assert controller.send_keypress("RETURN") is True
+    assert process.sent[-1] == "\n"
+
+    # Test Esc → \x1b
+    assert controller.send_keypress("Esc") is True
+    assert process.sent[-1] == "\x1b"
+
+    # Test Up Arrow → \x1b[A
+    assert controller.send_keypress("Up Arrow") is True
+    assert process.sent[-1] == "\x1b[A"
+
+    # Test Down Arrow → \x1b[B
+    assert controller.send_keypress("Down Arrow") is True
+    assert process.sent[-1] == "\x1b[B"
+
+    # Verify all 4 keys were sent
+    assert len(process.sent) == 4
+
+
+def test_send_keypress_regular_keys_still_work(
+    fake_executable: Path,
+    process_factory: Callable[..., "DummyProcess"],
+) -> None:
+    """Test that regular single-character keys still work after adding translation (Story 2.3 Task 6)."""
+    controller = TerminalController(fake_executable)
+    process = process_factory()
+    controller.process = process
+
+    # Test regular alphanumeric keys pass through unchanged
+    assert controller.send_keypress("a") is True
+    assert process.sent[-1] == "a"
+
+    assert controller.send_keypress("Z") is True
+    assert process.sent[-1] == "Z"
+
+    assert controller.send_keypress("5") is True
+    assert process.sent[-1] == "5"
+
+    assert controller.send_keypress(" ") is True
+    assert process.sent[-1] == " "
+
+    assert len(process.sent) == 4
+
+
+def test_send_keypress_all_special_keys_translate(
+    fake_executable: Path,
+    process_factory: Callable[..., "DummyProcess"],
+) -> None:
+    """Test all 14 special keys from knowledge base translate correctly (Story 2.3 Task 6)."""
+    controller = TerminalController(fake_executable)
+    process = process_factory()
+    controller.process = process
+
+    special_keys = {
+        "RETURN": "\n",
+        "Esc": "\x1b",
+        "Tab": "\t",
+        "BACKTAB": "\x1b[Z",
+        "Up Arrow": "\x1b[A",
+        "Down Arrow": "\x1b[B",
+        "Right Arrow": "\x1b[C",
+        "Left Arrow": "\x1b[D",
+        "Home": "\x1b[H",
+        "End": "\x1b[F",
+        "Page Up": "\x1b[5~",
+        "Page Down": "\x1b[6~",
+        "F1": "\x1bOP",
+        "F5": "\x1b[15~",
+    }
+
+    for kb_name, expected_sequence in special_keys.items():
+        result = controller.send_keypress(kb_name)
+        assert result is True, f"Failed to send {kb_name}"
+        assert process.sent[-1] == expected_sequence, f"{kb_name} translated to {process.sent[-1]!r}, expected {expected_sequence!r}"
+
+    assert len(process.sent) == 14

@@ -1,0 +1,123 @@
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>5</storyId>
+    <title>Decision Logging and Observability</title>
+    <status>Draft</status>
+    <generatedAt>2025-10-12</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>/Users/rek/MAIN/1. Projects/CDDAi/docs/stories/story-2.5.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>system developer</asA>
+    <iWant>comprehensive logs of all AI decisions with reasoning</iWant>
+    <soThat>I can debug issues, analyze strategy, and create demo narration</soThat>
+    <tasks>
+      <task id="1">Implement DecisionLogger class (AC #1, #3, #4, #5)</task>
+      <task id="2">Integrate logging into DecisionEngine (AC #1)</task>
+      <task id="3">Create logging configuration and setup (AC #6)</task>
+      <task id="4">Unit tests for DecisionLogger (AC #1, #2, #3)</task>
+      <task id="5">Integration test with decision loop (AC #6)</task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="1">JSONL Logging System: Logs every decision with timestamp, turn number, game state snapshot, Claude reasoning, action selected, and execution time</criterion>
+    <criterion id="2">Session Management: Separate log files per session with timestamp-based naming (e.g., session_20251012_143210.jsonl)</criterion>
+    <criterion id="3">Structured Format: JSON Lines format for easy parsing and programmatic analysis</criterion>
+    <criterion id="4">State Snapshots: Each log entry includes relevant game state fields (health, thirst, hunger, location, visible items, visible threats)</criterion>
+    <criterion id="5">Context Tracking: Logs include context tags used for knowledge selection</criterion>
+    <criterion id="6">Performance: Logging overhead &lt;100ms per decision (non-blocking I/O preferred)</criterion>
+    <criterion id="7">Error Logging: Dedicated error logging for AI failures, invalid actions, and system exceptions</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc path="docs/tech-spec-epic-2.md" title="Tech Spec: Epic 2 - Agent Intelligence" section="4.6 Component: DecisionLogger (lines 1033-1135)">
+        <snippet>Complete DecisionLogger implementation specification including class definition, JSONL format, session management, and integration with DecisionEngine. Includes data model example (lines 186-212) showing JSON structure with turn, timestamp, game_time_minutes, state_snapshot, context_tags, ai_reasoning, action_taken, and execution_time_ms fields.</snippet>
+      </doc>
+      <doc path="docs/epic-stories.md" title="Epic Breakdown" section="Story 2.5: Decision Logging and Observability (lines 389-415)">
+        <snippet>Original story definition with acceptance criteria, technical notes about JSON Lines format, Python logging module usage, and log analysis requirements for demo video narration.</snippet>
+      </doc>
+      <doc path="docs/prd.md" title="Product Requirements Document" section="FR009: Decision Logging and Observability (lines 164-176)">
+        <snippet>System SHALL log all decisions with game state snapshot, Claude's reasoning, action executed, outcome observation, timestamp and turn number. Logs must support post-gameplay analysis and demo narration creation.</snippet>
+      </doc>
+      <doc path="docs/tech-spec-epic-2.md" title="Tech Spec: Epic 2" section="5. Testing Strategy (lines 1144-1271)">
+        <snippet>Unit testing strategy for decision logging including mock file I/O, JSONL format validation, error handling tests. Integration testing with real DecisionEngine to verify logs match decisions and measure performance overhead.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact path="src/cddai/logging/decision_logger.py" kind="class" symbol="DecisionLogger" lines="16-82" reason="ALREADY IMPLEMENTED: DecisionLogger class with start_session(), log_decision(), and log_error() methods matching tech spec. Uses JSONL format with atomic append-only writes."/>
+      <artifact path="src/cddai/logging_config.py" kind="module" symbol="configure_logging" lines="11-56" reason="Existing logging configuration infrastructure supporting file and console handlers with configurable levels. Used for general system logging."/>
+      <artifact path="src/cddai/logging_config.py" kind="function" symbol="create_session_log_path" lines="59-78" reason="Session log path creation utility with timestamp-based naming pattern matching AC#2 requirements."/>
+      <artifact path="src/cddai/decision/decision_engine.py" kind="class" symbol="DecisionEngine" lines="26-223" reason="INTEGRATION POINT: DecisionEngine.run_session() already calls decision_logger.start_session() (line 70) and decision_logger.log_decision() (line 119-126) with all required parameters including latency measurement."/>
+      <artifact path="src/cddai/models/game_state.py" kind="class" symbol="GameState" lines="1-end" reason="GameState dataclass provides state_snapshot data model for logging. Contains health, thirst, hunger, fatigue, morale, location, visible_items, visible_threats fields matching AC#4."/>
+    </code>
+    <dependencies>
+      <python>
+        <package name="pexpect" version="4.9.0" reason="Terminal automation (indirect dependency via TerminalController)"/>
+        <package name="click" version="8.1.7" reason="CLI framework (indirect dependency via commands)"/>
+        <package name="pytest" version=">=7.4.3" dev="true" reason="Testing framework for unit and integration tests"/>
+        <package name="mypy" version=">=1.7.1" dev="true" reason="Static type checking"/>
+        <package name="black" version=">=23.12.1" dev="true" reason="Code formatting"/>
+        <package name="pytest-cov" version=">=4.0" dev="true" reason="Test coverage measurement"/>
+      </python>
+      <stdlib>
+        <package name="json" reason="JSONL serialization for decision logs"/>
+        <package name="logging" reason="Python logging infrastructure for error logging"/>
+        <package name="datetime" reason="Timestamp generation for session naming and log entries"/>
+        <package name="pathlib" reason="File system path handling for log directory and files"/>
+      </stdlib>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint id="1" category="architecture">DecisionLogger is a cross-cutting concern instantiated by DecisionEngine and used throughout decision loop. Must not block decision execution (AC#6: &lt;100ms overhead).</constraint>
+    <constraint id="2" category="format">JSONL format is MANDATORY - one JSON object per line with newline delimiter. Ensures streamable, crash-safe, append-only writes with atomic line appends.</constraint>
+    <constraint id="3" category="performance">Logging overhead must not exceed 100ms per decision (AC#6). Use buffered file I/O with line buffering or explicit flush. Avoid expensive serialization.</constraint>
+    <constraint id="4" category="session-management">Session files named as session_YYYYMMDD_HHMMSS.jsonl stored in logs/ directory at project root. File handle kept open during gameplay for efficient appending, closed on session end.</constraint>
+    <constraint id="5" category="integration">DecisionLogger already integrated into DecisionEngine (lines 70, 119-126 of decision_engine.py). Story 2.5 implementation is COMPLETE except for additional tests and validation.</constraint>
+    <constraint id="6" category="error-handling">log_error() method must handle missing session file gracefully and log to Python logging as fallback. Error logging must not raise exceptions that could crash decision loop.</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface name="DecisionLogger.__init__" kind="constructor" signature="def __init__(self, log_dir: Path) -&gt; None" path="src/cddai/logging/decision_logger.py:19">
+      <description>Initialize DecisionLogger with log directory path. Creates directory if it doesn't exist.</description>
+    </interface>
+    <interface name="DecisionLogger.start_session" kind="method" signature="def start_session(self) -&gt; None" path="src/cddai/logging/decision_logger.py:24">
+      <description>Create new JSONL file for session with timestamp-based filename. Called by DecisionEngine.run_session() at session start.</description>
+    </interface>
+    <interface name="DecisionLogger.log_decision" kind="method" signature="def log_decision(self, turn: int, state: GameState, context_tags: Iterable[str], reasoning: str, action: str, execution_time_ms: int) -&gt; None" path="src/cddai/logging/decision_logger.py:30">
+      <description>Append structured record for executed decision with full game state snapshot and AI reasoning. Called by DecisionEngine after each decision execution.</description>
+    </interface>
+    <interface name="DecisionLogger.log_error" kind="method" signature="def log_error(self, error_type: str, message: str) -&gt; None" path="src/cddai/logging/decision_logger.py:67">
+      <description>Record error condition to decision log and Python logger. Used for AI failures, invalid actions, system exceptions.</description>
+    </interface>
+    <interface name="GameState" kind="dataclass" signature="@dataclass class GameState" path="src/cddai/models/game_state.py">
+      <description>Game state data model providing fields for state_snapshot in log entries: health, thirst, hunger, fatigue, morale, location, visible_items, visible_threats, world_time, turn_number, timestamp.</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Testing uses pytest framework (>=7.4.3) with fixtures for mocking. Unit tests should mock file I/O to test logging logic in isolation. Integration tests should use real DecisionEngine with DecisionLogger to verify end-to-end behavior. All tests in tests/unit/ and tests/integration/ directories. Coverage target: >80% per Epic 1 acceptance criteria (applies to all Epic 2 components).
+    </standards>
+    <locations>
+      <location>tests/unit/test_decision_logger.py</location>
+      <location>tests/integration/test_decision_logging.py</location>
+    </locations>
+    <ideas>
+      <idea ac="1" description="Test log_decision() creates valid JSONL with all required fields (turn, timestamp, execution_time_ms, action, reasoning, context_tags, game_time_minutes, state_snapshot)"/>
+      <idea ac="2" description="Test start_session() creates file with correct timestamp-based naming pattern (session_YYYYMMDD_HHMMSS.jsonl)"/>
+      <idea ac="3" description="Test JSONL format: each line is valid JSON, lines are newline-delimited, file is parseable line-by-line"/>
+      <idea ac="4" description="Test state_snapshot contains all required GameState fields: health, thirst, hunger, fatigue, morale, location, visible_items, visible_threats"/>
+      <idea ac="5" description="Test context_tags are logged correctly as list of strings matching ContextAnalyzer output"/>
+      <idea ac="6" description="Integration test: Run 10-turn mock session, verify logging overhead &lt;100ms per log, measure total time impact"/>
+      <idea ac="7" description="Test log_error() writes error entries with type, message, timestamp fields. Verify Python logger is also called."/>
+      <idea extra="true" description="Test concurrent writes: Verify file locking or atomic writes prevent corruption if multiple processes write (edge case)"/>
+      <idea extra="true" description="Test error handling: disk full, permission denied, invalid log_dir path scenarios"/>
+      <idea extra="true" description="Test log file is readable and parseable after session: Load JSONL file, parse each line, validate structure"/>
+    </ideas>
+  </tests>
+</story-context>
